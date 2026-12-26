@@ -1,6 +1,6 @@
 # Vela
 
-**A fixed exit price for token holders on Stellar.** If the issuer suspends only the option writer’s ability to receive the token, an eligible holder can still sell to the authorized vault. The writer must wait for permission.
+**Keep the upside. Lock a sale price for the whole lot on Stellar.** No loan, margin call or price feed at exercise. If only the option writer loses permission to receive the token, the authorized vault can still pay the eligible holder. The writer must wait for permission.
 
 ## The trade
 
@@ -22,6 +22,6 @@ Use Node.js 24. From the repository root run `npm ci` and `npm run replay`. Open
 
 ## Scope
 
-VSTK and VUSD are fictional Testnet assets. The browser uses simulated prices and counterparties. The 96 price illustrates a decision and never enters the contract. The Testnet run used a compressed 90-second term. No wallet is needed to review it.
+VSTK and VUSD are fictional Testnet assets. The browser uses simulated prices and counterparties. The 96 price illustrates a decision and never enters the contract. The Testnet script requested a 90-second window. The write reached the ledger with 85 seconds left. No wallet is needed to review it.
 
 Roster Finance inspired the funded trade. Our own Soroban implementation separates an expiring right from a surviving, non-redirectable delivery obligation. The pilot would need issuer approval for the economic sale and custody, two-sided quotes and a security review. No issuer partnership, real asset support or customer adoption is claimed.

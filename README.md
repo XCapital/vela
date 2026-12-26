@@ -4,7 +4,7 @@
 
 **If only the writer loses permission to receive the token, can the holder still sell?** On Stellar Testnet the authorized vault paid the holder immediately. It held the token for the writer until the issuer restored permission after expiry. Restricting the holder or vault instead stopped the sale in simulation. VSTK and VUSD are test assets.
 
-[Watch the 96-second demo](docs/Vela-demo.mp4) · [Seven slides](docs/Vela-pitch.pdf) · [Verify the issuer trial](docs/ISSUER.md) · [Read the Soroban contract](delivery/src/lib.rs) · [Who would use it?](docs/MARKET.md)
+[Watch the 96-second demo](docs/Vela-demo.mp4) · [Seven slides](docs/Vela-pitch.pdf) · [Speaker notes and sources](docs/Speaker-notes.md) · [Verify the issuer trial](docs/ISSUER.md) · [Read the Soroban contract](delivery/src/lib.rs) · [Who would use it?](docs/MARKET.md)
 
 ![Vela’s default test put with one VSTK, 120 VUSD strike, 4 VUSD premium and 96 VUSD scenario](docs/preview.jpg)
 
@@ -43,7 +43,7 @@ Open the [trade](http://127.0.0.1:3000/) or go straight to [issuer evidence](htt
 
 [Issuer trial contract](https://stellar.expert/explorer/testnet/contract/CCFKOLERQIUWNAX5QGMR4HM5UTJFR6JVFFZBOC5IE2V5ERSNDBVVVNIP) · `CCFKOLERQIUWNAX5QGMR4HM5UTJFR6JVFFZBOC5IE2V5ERSNDBVVVNIP`
 
-The four unsigned simulations do not have transaction hashes. Archived diagnostics and snapshots are observations. Live network history may expire. The verifier never counts unavailable history as a successful online check.
+The three ledger numbers on slide 5 link to the sale, restoration and delivery receipts. The four unsigned simulations do not have transaction hashes. Archived diagnostics and snapshots are observations. Live network history may expire. The verifier never counts unavailable history as a successful online check.
 
 ## Reproduce and inspect
 

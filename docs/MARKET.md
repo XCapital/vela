@@ -25,6 +25,14 @@ Start with an inventory buyer already willing to take the whole lot at an effect
 
 The [Options Industry Council on protective puts](https://www.optionseducation.org/strategies/all-strategies/protective-put-married-put) and [cash-secured puts](https://www.optionseducation.org/strategies/all-strategies/cash-secured-put) describes these incentives in traditional markets. This is evidence for the strategy, not adoption on Stellar.
 
+## Would both sides accept 4?
+
+The potential customer has a reason to value a minimum cash amount. Suppose a desk may have to raise 110 VUSD from one token by Sunday. A sale at 96 leaves a shortfall of 14. Exercising leaves 116 after the premium, a cushion of 6 before fees. Selling on Friday also covers the need and gives up all subsequent upside. A desk without a cash constraint might prefer simply to hold.
+
+For a deliberately simple stress test, suppose the only outcomes are 96 and 144, with a liquid Sunday market. The put adds 24 before premium in the first outcome and zero in the second. Its expected incremental proceeds are 24 times the probability of the drop, less 4. At one chance in six, both sides break even against Sunday market prices before costs. The figure is a threshold in this example. We have no measured probability, volatility estimate or firm quote. The premium is 3.33% of the locked strike for seven days, which can be expensive for routine hedging.
+
+With identical forecasts and no other incentives, fees and capital costs make a trade harder to justify. The most useful interview is with a desk facing a cash constraint and an inventory buyer with a pre-existing acquisition mandate. For a paper pilot, ask each independently for the price they would accept. If the holder cannot cover the ask or the issuer prohibits escrow, walk away. The value of the price floor can exist even if no issuer restriction ever occurs.
+
 ## Why Stellar and where to stop
 
 The [2026 Stellar review](https://stellar.org/blog/foundation-news/stellar-2026-year-in-review) describes the JQQQ equity tracker and an ecosystem moving from issuance to use. The [Full Orbit prompts](https://dorahacks.io/hackathon/stellar-hacks-full-orbit/ideas) invite both tokenized asset exits and options with guarded quotes. None of the aggregate RWA statistics estimates demand for this trade. No named asset has been integrated.
