@@ -118,7 +118,12 @@ fn run(qty: i128, strike: i128, premium: i128, days: u64) -> Value {
     );
     control.decide(&ID, &alternate.buyer, &true);
     control.buy(&ID, &alternate.buyer, &(premium * UNIT));
+    control.decide(&ID, &alternate.buyer, &false);
+    assert!(!control.consent(&ID).unwrap().allowed);
+    assert!(control.try_exercise_safe(&ID, &alternate.buyer).is_err());
+    assert_eq!(step(&alternate, "buy", expiry), refused);
     alternate.e.ledger().set_timestamp(expiry + 1);
+    assert!(control.try_decide(&ID, &alternate.buyer, &true).is_err());
     control.set_auths(&[]).reclaim(&ID);
     assert_eq!(control.read(&ID).status, Status::Expired);
     let lapsed = step(&alternate, "reclaim", expiry);

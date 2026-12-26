@@ -1998,3 +1998,36 @@ html {
     align-items: flex-start;
   }
 }
+
+.stamp.denied {
+  background: #fff3ec;
+  color: #983b17;
+  border-color: #efbaa4;
+}
+@media (min-width: 720px) and (max-height: 740px) {
+  .modal {
+    padding: 18px 26px;
+  }
+  .modal > .row {
+    margin-bottom: 10px;
+  }
+  .modal > p {
+    margin: 6px 0 10px;
+  }
+  .modal .lines {
+    margin: 10px 0;
+    padding-top: 6px;
+  }
+  .modal .key {
+    padding: 3px 0;
+  }
+  .modal .note {
+    padding: 10px 13px;
+  }
+  .modal .primary {
+    margin-top: 10px;
+  }
+  .modal p.fine {
+    margin-top: 8px;
+  }
+}

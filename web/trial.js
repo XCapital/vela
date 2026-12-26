@@ -3,7 +3,11 @@
 function consentProof() {
   const { ticket: p } = VELA.consent;
   const row = (key) => getRecord(p, p[key]);
-  const receipt = (k) => link(publicTx(p[k]), num(row(k).ledger));
+  const receipt = (k) =>
+    link(
+      "https://horizon-testnet.stellar.org/transactions/" + p[k],
+      num(row(k).ledger),
+    );
   const when = (k) => utc(row(k).createdAt);
   const net =
     p.safePaid.balances.buyer[1] -
@@ -69,7 +73,7 @@ function consentProof() {
   <div class="position-layout proof"><section class="panel detail reserve"><div class="row"><h2>What changed on Stellar?</h2><span class="mode">UTC</span></div>
   <p class="caption">One ticket, two existing trustlines. Open a ledger number for the signed receipt.</p>
   ${steps.map(([k, a, b]) => (k ? `<div class="trail ${k === "failed" ? "denied" : ""}"><div>${icon(k === "failed" ? "x" : "circle-check")}<b>${a}</b></div><div>${when(k)} · ${b}</div><div>${receipt(k)}</div></div>` : `<div class="milestone">${utc(p.expiry)} · ${a}. ${b}.</div>`)).join("")}
-  <details><summary>All signed receipts, including setup</summary>${p.transactions.map((t) => tag(t.label, link(publicTx(t.hash), num(t.ledger)))).join("")}</details>
+  <details><summary>All signed receipts, including setup</summary>${p.transactions.map((t) => tag(t.label, link("https://horizon-testnet.stellar.org/transactions/" + t.hash, num(t.ledger)))).join("")}</details>
   </section><aside class="panel aside"><h3>Can the writer collect twice?</h3>
   <p>Ask Testnet to simulate another claim against the current state. No signature or payment.</p>
   ${bt("retry-claim", "Simulate on Testnet " + icon("repeat-2"), "outline getpack")}

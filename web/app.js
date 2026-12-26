@@ -104,8 +104,8 @@ function market() {
  <div class="intro"><div class="eyebrow"><span class="code">VSTK <span>/</span> VUSD</span> <span class="sep"></span> Test assets only</div>
  <h1>${writer ? (put ? "Write a cash-secured put" : "Write a covered call") : put ? "Lock in your exit price" : "Fix your purchase price"}<span>.</span></h1>
  <p>${summary}</p>
- ${!writer && put ? '<p class="why">With issuer consent, the vault can pay you even if the writer can’t receive VSTK yet.</p>' : ""}
- <div class="inline">${bt("story", icon("play") + " Weekend scenario", "ghost")}<a class="bare" href="#proof/consent" data-proof="6">Verify the sale on Testnet ${icon("arrow-up-right")}</a></div>
+ ${!writer && put ? '<p class="why">The issuer can stop the sale. With consent, you can get paid even if the writer can’t receive VSTK yet.</p>' : ""}
+ <div class="inline">${bt("story", icon("play") + " Weekend scenario", "ghost")}<a class="bare" href="#proof/consent" data-proof="6">Verify on Testnet ${icon("arrow-up-right")}</a></div>
  </div></div></section>
  <div class="wrap desk">
  <div class="col">
@@ -265,11 +265,11 @@ function review(
   modal(
     writer ? "Review your offer" : "Review your " + q.side,
     `<div class="exline">${title(q)}</div>
- <p>${writer ? "Direct swap. Both sides need eligible accounts and trustlines. An issuer clawback can leave other tickets underfunded on this route." : "You can " + prettyState(q).replace(/^[A-Z]/, (x) => x.toLowerCase()) + " any time before expiry. The premium is paid once."}</p>
- ${pending.protected ? `<div class="seg paths">${bt("delayed", "Reserved delivery", "checked", 'aria-pressed="true"')}${bt("instant", "Direct swap", "", "aria-pressed=false")}</div><p class="fine" id="choice">The issuer must approve this trade at purchase and exercise. If approval lapses, you can lose the premium. The vault holds the token until the writer can collect.</p>` : ""}
+ <p>${writer ? "Direct swap. Both sides need eligible accounts and trustlines. An issuer clawback can leave other tickets underfunded on this route." : "You can " + prettyState(q).replace(/^[A-Z]/, (x) => x.toLowerCase()) + " before expiry if permitted."}</p>
+ ${pending.protected ? `<div class="seg paths">${bt("delayed", "Reserved delivery", "checked", 'aria-pressed="true"')}${bt("instant", "Direct swap", "", "aria-pressed=false")}</div><p class="fine" id="choice">The issuer must approve the sale at purchase and exercise. The vault can hold the token until the writer can receive it.</p>` : ""}
  <div class="lines">${tag("Term", timeText(q.days))}${tag("Writer locks", backing(q))}${tag("Total strike", unit(q.totalStrike))}
  ${tag("Premium", unit(q.premium))}${tag("Holder delivers to exercise", isPut(q) ? q.qty + " VSTK" : q.totalStrike + " VUSD")}</div>
- <div class="note">${writer ? "If the option is exercised, you must honor the agreed price even if the market moves against you." : "The option can expire worthless. You risk the premium plus fees. The token must be transferable and the issuer must permit the trade."}</div>
+ <div class="note">${writer ? "If the option is exercised, you must honor the agreed price even if the market moves against you." : "If approval lapses or transfers fail, you could lose the premium plus fees."}</div>
  ${bt("confirm", writer ? "Lock " + backing(q) : "Pay " + q.premium + " VUSD in demo", "primary")}<p class="fine center">${via} · Simulated accounts · No network submission</p>`,
   );
 }
@@ -315,6 +315,11 @@ async function withBusy(button, fn) {
     busy = false;
   }
 }
+function positionLabel(position) {
+  return position.denied && position.step.status === "Sold"
+    ? "Consent withdrawn"
+    : stageName(position.step.status);
+}
 function displayPositions() {
   const p = current() || positions[0];
   if (!p)
@@ -324,9 +329,9 @@ function displayPositions() {
     sold = step.status === "Sold",
     closed = !open && !sold;
   const delta = step.delta.buyer;
-  return `<div class="position-layout"><div class="list"><div class="row"><b>This session</b><span>${positions.length}</span></div>${positions.map((a) => bt("pos-" + a.id, `<span class="row"><b>${capital(a.q.side)} · ${a.q.strike} VUSD</b><span>#${a.id}</span></span><span class="row"><span>${a.q.qty} VSTK / ${timeText(a.q.days)}</span><strong>${stageName(a.step.status)}</strong></span>`, "entry " + (a === p ? "highlight" : ""))).join("")}<a href="#trade" class="bare">${icon("plus")} New position</a></div>
+  return `<div class="position-layout"><div class="list"><div class="row"><b>This session</b><span>${positions.length}</span></div>${positions.map((a) => bt("pos-" + a.id, `<span class="row"><b>${capital(a.q.side)} · ${a.q.strike} VUSD</b><span>#${a.id}</span></span><span class="row"><span>${a.q.qty} VSTK / ${timeText(a.q.days)}</span><strong>${positionLabel(a)}</strong></span>`, "entry " + (a === p ? "highlight" : ""))).join("")}<a href="#trade" class="bare">${icon("plus")} New position</a></div>
  <section class="panel detail">
- <div class="row"><h2>${title(q)}</h2><span class="stamp">${p.denied && sold ? "Consent withdrawn" : stageName(step.status)}</span></div>
+ <div class="row"><h2>${title(q)}</h2><span class="stamp${p.denied && sold ? " denied" : ""}">${positionLabel(p)}</span></div>
  <p class="caption">${via} · ${timeText(q.days)} · ${p.protected ? "Reserved delivery" : "Direct swap"} · Separate test balances</p>
  ${closed ? "" : `<div class="recovery ${outage ? "paused" : ""}"><div><b>${outage ? "Simulated feed paused" : "Simulated price feed"}</b><p>${outage ? "No fresh prices. The contract still uses the original strike." : "Pause the feed to test whether an existing position can settle."}</p></div>${bt("outage", outage ? "Restore feed" : "Pause feed", "outline")}</div>`}
  <div class="metrics">${metric("Escrow", step.vault.base ? unit(step.vault.base, "VSTK") : unit(step.vault.vusd))}${metric("Buyer change", sign(delta.base) + " <em>VSTK</em>")}${metric("Buyer change", sign(delta.vusd) + " <em>VUSD</em>")}</div>
@@ -385,7 +390,7 @@ function askEnd(mode) {
       "Exercise " + q.side + "?",
       prettyState(q) +
         (p.protected
-          ? ". Your premium was paid earlier. In one transaction you receive the strike and Vela reserves the token for the writer."
+          ? ". Consent is active. You receive the strike and Vela reserves the token for the writer in one transaction."
           : ". The original premium has already been paid. Both assets move together or neither moves."),
     ],
     expire: [
@@ -738,7 +743,7 @@ document.addEventListener("click", (e) => {
       b.setAttribute("aria-pressed", b === target);
     });
     $("#choice").textContent = pending.protected
-      ? "The issuer must approve this trade at purchase and exercise. If approval lapses, you can lose the premium. The vault holds the token until the writer can collect."
+      ? "The issuer must approve the sale at purchase and exercise. The vault can hold the token until the writer can receive it."
       : "Both parties must be eligible immediately. This route supports transfer and buyback but lacks reserve checks across positions after clawback.";
     return;
   }
