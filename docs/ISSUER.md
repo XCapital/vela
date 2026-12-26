@@ -1,5 +1,7 @@
 # What happens when the issuer revokes VSTK authorization after purchase?
 
+**Transfer control experiment.** This deployment isolates Stellar token permissions. For the later contract that also checks consent for a specific trade, see [Trade consent](CONSENT.md).
+
 **The buyer received 120 VUSD while the writer was barred from receiving VSTK.** The contract held 1 VSTK for the writer through expiry. Delivery succeeded only after the issuer restored the writer’s authorization. Revoking the buyer’s or contract’s VSTK authorization blocked exercise in separate unsigned simulations.
 
 [Stellar Testnet contract](https://stellar.expert/explorer/testnet/contract/CCFKOLERQIUWNAX5QGMR4HM5UTJFR6JVFFZBOC5IE2V5ERSNDBVVVNIP) · [Transactions and balances](../evidence/issuer.json) · [Raw XDR, ledger headers and diagnostics](../evidence/issuer-archive.json) · [Delivery source](../delivery/src/lib.rs)
@@ -70,4 +72,4 @@ node network/check-issuer.mjs --online --dir=runs/issuer-REPLACE_WITH_PRINTED_IS
 
 ## Repeat the claim from the browser
 
-Under **Testnet proof → Issuer controls → Try a second claim**, select **Simulate on Testnet**. The browser sends the archived unsigned claim envelope to `simulateTransaction`. This evaluates the call in the current state without a signature, fee or commit. Vela checks the live ledger sequence, error and both diagnostic events against the archive. If RPC behavior changes or the records disappear, the page reports the mismatch or unavailability. This probe cannot establish the earlier blocked scenarios after authorization has been restored.
+Under **Testnet proof → Transfer controls → Try a second claim**, select **Simulate on Testnet**. The browser sends the archived unsigned claim envelope to `simulateTransaction`. This evaluates the call in the current state without a signature, fee or commit. Vela checks the live ledger sequence, error and both diagnostic events against the archive. If RPC behavior changes or the records disappear, the page reports the mismatch or unavailability. This probe cannot establish the earlier blocked scenarios after authorization has been restored.

@@ -1,5 +1,7 @@
 # What if the writer cannot receive the stock token?
 
+**Trustline control experiment.** See [Trade consent](CONSENT.md) for a separate experiment with open trustlines, a withdrawn sale approval and a signed failure.
+
 A Stellar account needs a [trustline](https://developers.stellar.org/docs/build/guides/basics/verify-trustlines) to receive a non-native issued asset. A put writer can lock the full strike in VUSD while lacking a VSTK trustline. This blocks a direct swap at the exact moment the buyer needs to exercise.
 
 The experiments below use separate Testnet accounts, deployments and issuers. VSTK and VUSD are disposable demo assets. Both trades use a 1 VSTK put, a 120 VUSD strike and a single 4 VUSD premium. Net proceeds are 116 VUSD before test XLM fees. All balances refer to the buyer or contract holding these test assets.
@@ -62,6 +64,7 @@ node network/trustline.mjs --testnet
 ```
 
 ```sh
+stellar contract build --locked --package vela-delivery --features consent --out-dir target/consent
 stellar contract build --locked --package vela-delivery
 node network/trustline.mjs --safe --testnet
 ```

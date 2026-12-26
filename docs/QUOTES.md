@@ -1,5 +1,7 @@
 # Quote model and entry checks
 
+The local quote guard applies to new offers and purchases. The [trade consent contract](CONSENT.md) checks a separate administrator decision at purchase and exercise. Quotes never override that decision. The [historical study](WEEKLY.md) is isolated from pricing and settlement.
+
 Vela simulates prices for VSTK in whole units of VUSD. Both assets are test tokens. Three synthetic readings and three simulated writers make each result reproducible. All three readings come from the same local code. They provide no independent market data, authenticated oracle, executable inventory or claim on a stock.
 
 ## Reproduce the ticket

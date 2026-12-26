@@ -1,5 +1,7 @@
 # Original direct swaps on Stellar Testnet
 
+**Direct settlement control.** The current featured put and its separate transaction history are in [Trade consent](CONSENT.md).
+
 For the latest deployment see [issuer controls](ISSUER.md). The following 14 transactions are the first run in the full verification suite.
 
 On 25 December 2026 two separately signed test accounts exercised a call and a put. A third option expired and the writer recovered the collateral. A single script orchestrated the three trades on Stellar Testnet. VSTK represents a fictitious share and VUSD represents a unit of payment. Neither token has redemption rights or real-world value.

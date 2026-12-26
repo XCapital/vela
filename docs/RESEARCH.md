@@ -1,5 +1,7 @@
 # Why separate exercise from delivery on Stellar?
 
+**Latest experiment.** The [signed refusal and recovery](CONSENT.md) keep the writer restricted while varying approval for a specific sale. The [competitive comparison](COMPARISON.md) distinguishes this result from existing payout patterns. The original missing-trustline experiments below are controls.
+
 A put holder pays for the right to sell before a deadline. The writer reserves the entire purchase price. A direct swap still depends on the writer being able to receive the token on the day the holder exercises. On Stellar a classic account needs a [trustline for that specific asset and issuer](https://developers.stellar.org/docs/build/guides/basics/verify-trustlines). Funding the quote currency does not establish one for the underlying.
 
 ## What we learned from existing projects
