@@ -1,0 +1,17 @@
+[workspace]
+members = ["contract", "lab", "delivery", "delivery-tests"]
+resolver = "2"
+
+[workspace.dependencies]
+soroban-sdk = "=30.0.0"
+
+[profile.release]
+opt-level = "z"
+lto = true
+codegen-units = 1
+overflow-checks = true
+panic = "abort"
+strip = "symbols"
+
+[profile.dev]
+debug = 0

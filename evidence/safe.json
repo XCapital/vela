@@ -1,0 +1,406 @@
+{
+  "network": "Stellar Testnet",
+  "wasm": "e6dadd2aeb6b61631306cd78f42ca71f87b952b62dcc362e15ef16e4b99c5e63",
+  "writer": "GAHQ4NDLJYZ6L6KARRK5AJNXW7P5SGRAAN6LPJGHHUDFL2IT3JZMWNX2",
+  "buyer": "GBSTMQVERXVZAKYI4RGE7H7CV2QRNYT7PWY3RFP4UMIEEZFIP4OJKP4A",
+  "base": {
+    "code": "VSTK",
+    "issuer": "GDR2PADNI4QD22E6URKHSZWBLMQCU4Z65F4TLKDU5IMP46D5V3V2KIF6",
+    "contract": "CD4YXEQATES36D2L577ZBR5KPKPUKYXG7HPSTLFTA66NU6Z4MIA5ON3L"
+  },
+  "quote": {
+    "code": "VUSD",
+    "issuer": "GDR2PADNI4QD22E6URKHSZWBLMQCU4Z65F4TLKDU5IMP46D5V3V2KIF6",
+    "contract": "CBE4ESIMWVSNTAH52CLRVULZZIPMI5EM7EYXJA4YJVV3SVGUOK76DLIH"
+  },
+  "transactions": [
+    {
+      "label": "Fixture",
+      "hash": "020ab712c86c60461f0d260210f2f10bbb2c8ea2c0ab88f1d9733dc560097055",
+      "ledger": 6443281,
+      "index": 3,
+      "source": "GDR2PADNI4QD22E6URKHSZWBLMQCU4Z65F4TLKDU5IMP46D5V3V2KIF6",
+      "createdAt": 1798240064,
+      "feeStroops": "800",
+      "events": [
+        "AAAAAAAAAAHXkotywnA8z+r365/0701QSlWouXn8m0UOoshCtNHOYQAAAAEAAAAAAAAABAAAAA8AAAAIdHJhbnNmZXIAAAASAAAAAAAAAADjp4BtRyA9aJ6kVHlmwVsgKnM+6Xk1qHTqGP54fa7rpQAAABIAAAAAAAAAAA8ONGtOM+X5QIxV0CW3t9/ZGiADfLekxz0GVekT2nLLAAAADgAAAAZuYXRpdmUAAAAAAAoAAAAAAAAAAAAAAAA7msoA",
+        "AAAAAAAAAAFJwkkMtWTZgP3QlxrRecoexHSM+TF0g5hNa7lU1HK/4QAAAAEAAAAAAAAAAwAAAA8AAAAEbWludAAAABIAAAAAAAAAAA8ONGtOM+X5QIxV0CW3t9/ZGiADfLekxz0GVekT2nLLAAAADgAAAD1WVVNEOkdEUjJQQUROSTRRRDIyRTZVUktIU1pXQkxNUUNVNFo2NUY0VExLRFU1SU1QNDZENVYzVjJLSUY2AAAAAAAACgAAAAAAAAAAAAAAAlQL5AA=",
+        "AAAAAAAAAAHXkotywnA8z+r365/0701QSlWouXn8m0UOoshCtNHOYQAAAAEAAAAAAAAABAAAAA8AAAAIdHJhbnNmZXIAAAASAAAAAAAAAADjp4BtRyA9aJ6kVHlmwVsgKnM+6Xk1qHTqGP54fa7rpQAAABIAAAAAAAAAAGU2QqSN65ArCORMT5/irqEW4n99sbiV/KMQQmSofxyVAAAADgAAAAZuYXRpdmUAAAAAAAoAAAAAAAAAAAAAAAA7msoA",
+        "AAAAAAAAAAH5i5IAmSW/D0vv/5DHqnqfRWLm+d8prLMHvNp7PGIB1wAAAAEAAAAAAAAAAwAAAA8AAAAEbWludAAAABIAAAAAAAAAAGU2QqSN65ArCORMT5/irqEW4n99sbiV/KMQQmSofxyVAAAADgAAAD1WU1RLOkdEUjJQQUROSTRRRDIyRTZVUktIU1pXQkxNUUNVNFo2NUY0VExLRFU1SU1QNDZENVYzVjJLSUY2AAAAAAAACgAAAAAAAAAAAAAAAAX14QA=",
+        "AAAAAAAAAAFJwkkMtWTZgP3QlxrRecoexHSM+TF0g5hNa7lU1HK/4QAAAAEAAAAAAAAAAwAAAA8AAAAEbWludAAAABIAAAAAAAAAAGU2QqSN65ArCORMT5/irqEW4n99sbiV/KMQQmSofxyVAAAADgAAAD1WVVNEOkdEUjJQQUROSTRRRDIyRTZVUktIU1pXQkxNUUNVNFo2NUY0VExLRFU1SU1QNDZENVYzVjJLSUY2AAAAAAAACgAAAAAAAAAAAAAAAlQL5AA="
+      ],
+      "transfers": [
+        {
+          "asset": "XLM",
+          "from": "GDR2PADNI4QD22E6URKHSZWBLMQCU4Z65F4TLKDU5IMP46D5V3V2KIF6",
+          "to": "GAHQ4NDLJYZ6L6KARRK5AJNXW7P5SGRAAN6LPJGHHUDFL2IT3JZMWNX2",
+          "amount": 100
+        },
+        {
+          "asset": "XLM",
+          "from": "GDR2PADNI4QD22E6URKHSZWBLMQCU4Z65F4TLKDU5IMP46D5V3V2KIF6",
+          "to": "GBSTMQVERXVZAKYI4RGE7H7CV2QRNYT7PWY3RFP4UMIEEZFIP4OJKP4A",
+          "amount": 100
+        }
+      ]
+    },
+    {
+      "label": "Deploy VSTK",
+      "hash": "a83af76c3c54b73d6ceedcebeed2a9249bcf8b9a171c3c57ac3418e3e84af1d9",
+      "ledger": 6443282,
+      "index": 21,
+      "source": "GDR2PADNI4QD22E6URKHSZWBLMQCU4Z65F4TLKDU5IMP46D5V3V2KIF6",
+      "createdAt": 1798240069,
+      "feeStroops": "50521",
+      "events": [],
+      "transfers": []
+    },
+    {
+      "label": "Deploy VUSD",
+      "hash": "1a21539bbeade58e7830a5f787d83b41742df43be9102cbee46913d50beaecac",
+      "ledger": 6443283,
+      "index": 10,
+      "source": "GDR2PADNI4QD22E6URKHSZWBLMQCU4Z65F4TLKDU5IMP46D5V3V2KIF6",
+      "createdAt": 1798240074,
+      "feeStroops": "50521",
+      "events": [],
+      "transfers": []
+    },
+    {
+      "label": "Upload WASM",
+      "hash": "9c50116b2a400107867662012a42515cb0470a30276a6df65766bdb26b460ada",
+      "ledger": 6443284,
+      "index": 12,
+      "source": "GDR2PADNI4QD22E6URKHSZWBLMQCU4Z65F4TLKDU5IMP46D5V3V2KIF6",
+      "createdAt": 1798240079,
+      "feeStroops": "8673582",
+      "events": [],
+      "transfers": []
+    },
+    {
+      "label": "Deploy Vela",
+      "hash": "1a98ab33f94ac4cb2144c4c2bc49c83bac10ad7982149233731c0712b9650626",
+      "ledger": 6443285,
+      "index": 19,
+      "source": "GDR2PADNI4QD22E6URKHSZWBLMQCU4Z65F4TLKDU5IMP46D5V3V2KIF6",
+      "createdAt": 1798240084,
+      "feeStroops": "38316",
+      "events": [],
+      "transfers": []
+    },
+    {
+      "label": "Write put",
+      "hash": "4486453caf61cb3b9e7681ec8e6bf1907f82c1765e004dbecc8ea856ff00d266",
+      "ledger": 6443286,
+      "index": 17,
+      "source": "GAHQ4NDLJYZ6L6KARRK5AJNXW7P5SGRAAN6LPJGHHUDFL2IT3JZMWNX2",
+      "createdAt": 1798240089,
+      "feeStroops": "77892478",
+      "events": [
+        "AAAAAAAAAAFJwkkMtWTZgP3QlxrRecoexHSM+TF0g5hNa7lU1HK/4QAAAAEAAAAAAAAABAAAAA8AAAAIdHJhbnNmZXIAAAASAAAAAAAAAAAPDjRrTjPl+UCMVdAlt7ff2RogA3y3pMc9BlXpE9pyywAAABIAAAABGP2hQwADSXDJivGW7eoFxYS7f1IfRMAW9CXvmVHJrh4AAAAOAAAAPVZVU0Q6R0RSMlBBRE5JNFFEMjJFNlVSS0hTWldCTE1RQ1U0WjY1RjRUTEtEVTVJTVA0NkQ1VjNWMktJRjYAAAAAAAAKAAAAAAAAAAAAAAAAR4aMAA==",
+        "AAAAAAAAAAEY/aFDAANJcMmK8Zbt6gXFhLt/Uh9EwBb0Je+ZUcmuHgAAAAEAAAAAAAAAAwAAAA8AAAAIZGVsaXZlcnkAAAAFAAAAAAAAAAEAAAAQAAAAAQAAAAEAAAAPAAAABE9wZW4AAAARAAAAAQAAAAgAAAAPAAAABmV4cGlyeQAAAAAABQAAAABrLveBAAAADwAAAAZob2xkZXIAAAAAAAEAAAAPAAAAB3ByZW1pdW0AAAAACgAAAAAAAAAAAAAAAAJiWgAAAAAPAAAAA3F0eQAAAAAKAAAAAAAAAAAAAAAAAJiWgAAAAA8AAAANcmVzZXJ2ZWRfYmFzZQAAAAAAAAoAAAAAAAAAAAAAAAAAAAAAAAAADwAAAA5yZXNlcnZlZF9xdW90ZQAAAAAACgAAAAAAAAAAAAAAAEeGjAAAAAAPAAAABnN0cmlrZQAAAAAACgAAAAAAAAAAAAAAAEeGjAAAAAAPAAAABndyaXRlcgAAAAAAEgAAAAAAAAAADw40a04z5flAjFXQJbe339kaIAN8t6THPQZV6RPacss="
+      ],
+      "transfers": [
+        {
+          "asset": "VUSD",
+          "from": "GAHQ4NDLJYZ6L6KARRK5AJNXW7P5SGRAAN6LPJGHHUDFL2IT3JZMWNX2",
+          "to": "CAMP3IKDAABUS4GJRLYZN3PKAXCYJO37KIPUJQAW6QS67GKRZGXB4FHL",
+          "amount": 120
+        }
+      ]
+    },
+    {
+      "label": "Buy put",
+      "hash": "123613cd83e0f44ea2d073bb373b385d5d01eab6b23caf4ba7b3a5fb8c93d1a7",
+      "ledger": 6443287,
+      "index": 12,
+      "source": "GBSTMQVERXVZAKYI4RGE7H7CV2QRNYT7PWY3RFP4UMIEEZFIP4OJKP4A",
+      "createdAt": 1798240094,
+      "feeStroops": "50776",
+      "events": [
+        "AAAAAAAAAAFJwkkMtWTZgP3QlxrRecoexHSM+TF0g5hNa7lU1HK/4QAAAAEAAAAAAAAABAAAAA8AAAAIdHJhbnNmZXIAAAASAAAAAAAAAABlNkKkjeuQKwjkTE+f4q6hFuJ/fbG4lfyjEEJkqH8clQAAABIAAAAAAAAAAA8ONGtOM+X5QIxV0CW3t9/ZGiADfLekxz0GVekT2nLLAAAADgAAAD1WVVNEOkdEUjJQQUROSTRRRDIyRTZVUktIU1pXQkxNUUNVNFo2NUY0VExLRFU1SU1QNDZENVYzVjJLSUY2AAAAAAAACgAAAAAAAAAAAAAAAAJiWgA=",
+        "AAAAAAAAAAEY/aFDAANJcMmK8Zbt6gXFhLt/Uh9EwBb0Je+ZUcmuHgAAAAEAAAAAAAAAAwAAAA8AAAAIZGVsaXZlcnkAAAAFAAAAAAAAAAEAAAAQAAAAAQAAAAEAAAAPAAAABFNvbGQAAAARAAAAAQAAAAgAAAAPAAAABmV4cGlyeQAAAAAABQAAAABrLveBAAAADwAAAAZob2xkZXIAAAAAABIAAAAAAAAAAGU2QqSN65ArCORMT5/irqEW4n99sbiV/KMQQmSofxyVAAAADwAAAAdwcmVtaXVtAAAAAAoAAAAAAAAAAAAAAAACYloAAAAADwAAAANxdHkAAAAACgAAAAAAAAAAAAAAAACYloAAAAAPAAAADXJlc2VydmVkX2Jhc2UAAAAAAAAKAAAAAAAAAAAAAAAAAAAAAAAAAA8AAAAOcmVzZXJ2ZWRfcXVvdGUAAAAAAAoAAAAAAAAAAAAAAABHhowAAAAADwAAAAZzdHJpa2UAAAAAAAoAAAAAAAAAAAAAAABHhowAAAAADwAAAAZ3cml0ZXIAAAAAABIAAAAAAAAAAA8ONGtOM+X5QIxV0CW3t9/ZGiADfLekxz0GVekT2nLL"
+      ],
+      "transfers": [
+        {
+          "asset": "VUSD",
+          "from": "GBSTMQVERXVZAKYI4RGE7H7CV2QRNYT7PWY3RFP4UMIEEZFIP4OJKP4A",
+          "to": "GAHQ4NDLJYZ6L6KARRK5AJNXW7P5SGRAAN6LPJGHHUDFL2IT3JZMWNX2",
+          "amount": 4
+        }
+      ]
+    },
+    {
+      "label": "Reserve delivery",
+      "hash": "d3c5e0234ad24a2a1f975301d204a8ccde02755748c6dd303bd568d76ef326cd",
+      "ledger": 6443288,
+      "index": 21,
+      "source": "GBSTMQVERXVZAKYI4RGE7H7CV2QRNYT7PWY3RFP4UMIEEZFIP4OJKP4A",
+      "createdAt": 1798240099,
+      "feeStroops": "122990",
+      "events": [
+        "AAAAAAAAAAH5i5IAmSW/D0vv/5DHqnqfRWLm+d8prLMHvNp7PGIB1wAAAAEAAAAAAAAABAAAAA8AAAAIdHJhbnNmZXIAAAASAAAAAAAAAABlNkKkjeuQKwjkTE+f4q6hFuJ/fbG4lfyjEEJkqH8clQAAABIAAAABGP2hQwADSXDJivGW7eoFxYS7f1IfRMAW9CXvmVHJrh4AAAAOAAAAPVZTVEs6R0RSMlBBRE5JNFFEMjJFNlVSS0hTWldCTE1RQ1U0WjY1RjRUTEtEVTVJTVA0NkQ1VjNWMktJRjYAAAAAAAAKAAAAAAAAAAAAAAAAAJiWgA==",
+        "AAAAAAAAAAFJwkkMtWTZgP3QlxrRecoexHSM+TF0g5hNa7lU1HK/4QAAAAEAAAAAAAAABAAAAA8AAAAIdHJhbnNmZXIAAAASAAAAARj9oUMAA0lwyYrxlu3qBcWEu39SH0TAFvQl75lRya4eAAAAEgAAAAAAAAAAZTZCpI3rkCsI5ExPn+KuoRbif32xuJX8oxBCZKh/HJUAAAAOAAAAPVZVU0Q6R0RSMlBBRE5JNFFEMjJFNlVSS0hTWldCTE1RQ1U0WjY1RjRUTEtEVTVJTVA0NkQ1VjNWMktJRjYAAAAAAAAKAAAAAAAAAAAAAAAAR4aMAA==",
+        "AAAAAAAAAAEY/aFDAANJcMmK8Zbt6gXFhLt/Uh9EwBb0Je+ZUcmuHgAAAAEAAAAAAAAAAwAAAA8AAAAIZGVsaXZlcnkAAAAFAAAAAAAAAAEAAAAQAAAAAQAAAAEAAAAPAAAAD0RlbGl2ZXJ5UGVuZGluZwAAAAARAAAAAQAAAAgAAAAPAAAABmV4cGlyeQAAAAAABQAAAABrLveBAAAADwAAAAZob2xkZXIAAAAAABIAAAAAAAAAAGU2QqSN65ArCORMT5/irqEW4n99sbiV/KMQQmSofxyVAAAADwAAAAdwcmVtaXVtAAAAAAoAAAAAAAAAAAAAAAACYloAAAAADwAAAANxdHkAAAAACgAAAAAAAAAAAAAAAACYloAAAAAPAAAADXJlc2VydmVkX2Jhc2UAAAAAAAAKAAAAAAAAAAAAAAAAAJiWgAAAAA8AAAAOcmVzZXJ2ZWRfcXVvdGUAAAAAAAoAAAAAAAAAAAAAAAAAAAAAAAAADwAAAAZzdHJpa2UAAAAAAAoAAAAAAAAAAAAAAABHhowAAAAADwAAAAZ3cml0ZXIAAAAAABIAAAAAAAAAAA8ONGtOM+X5QIxV0CW3t9/ZGiADfLekxz0GVekT2nLL"
+      ],
+      "transfers": [
+        {
+          "asset": "VSTK",
+          "from": "GBSTMQVERXVZAKYI4RGE7H7CV2QRNYT7PWY3RFP4UMIEEZFIP4OJKP4A",
+          "to": "CAMP3IKDAABUS4GJRLYZN3PKAXCYJO37KIPUJQAW6QS67GKRZGXB4FHL",
+          "amount": 1
+        },
+        {
+          "asset": "VUSD",
+          "from": "CAMP3IKDAABUS4GJRLYZN3PKAXCYJO37KIPUJQAW6QS67GKRZGXB4FHL",
+          "to": "GBSTMQVERXVZAKYI4RGE7H7CV2QRNYT7PWY3RFP4UMIEEZFIP4OJKP4A",
+          "amount": 120
+        }
+      ]
+    },
+    {
+      "label": "Enable VSTK",
+      "hash": "282a2b2ba2b99d6ac84ecbfda4283c7fccc218dc5ad0112ae5d7a3c8afe3c932",
+      "ledger": 6443289,
+      "index": 7,
+      "source": "GAHQ4NDLJYZ6L6KARRK5AJNXW7P5SGRAAN6LPJGHHUDFL2IT3JZMWNX2",
+      "createdAt": 1798240104,
+      "feeStroops": "100",
+      "events": [],
+      "transfers": []
+    },
+    {
+      "label": "Deliver to writer",
+      "hash": "fcdb2ccdc096ad639335adaccdf1143a3cfeda26dea337c53342d01e7e165fd7",
+      "ledger": 6443296,
+      "index": 23,
+      "source": "GBSTMQVERXVZAKYI4RGE7H7CV2QRNYT7PWY3RFP4UMIEEZFIP4OJKP4A",
+      "createdAt": 1798240139,
+      "feeStroops": "10469",
+      "events": [
+        "AAAAAAAAAAH5i5IAmSW/D0vv/5DHqnqfRWLm+d8prLMHvNp7PGIB1wAAAAEAAAAAAAAABAAAAA8AAAAIdHJhbnNmZXIAAAASAAAAARj9oUMAA0lwyYrxlu3qBcWEu39SH0TAFvQl75lRya4eAAAAEgAAAAAAAAAADw40a04z5flAjFXQJbe339kaIAN8t6THPQZV6RPacssAAAAOAAAAPVZTVEs6R0RSMlBBRE5JNFFEMjJFNlVSS0hTWldCTE1RQ1U0WjY1RjRUTEtEVTVJTVA0NkQ1VjNWMktJRjYAAAAAAAAKAAAAAAAAAAAAAAAAAJiWgA==",
+        "AAAAAAAAAAEY/aFDAANJcMmK8Zbt6gXFhLt/Uh9EwBb0Je+ZUcmuHgAAAAEAAAAAAAAAAwAAAA8AAAAIZGVsaXZlcnkAAAAFAAAAAAAAAAEAAAAQAAAAAQAAAAEAAAAPAAAAB0NsYWltZWQAAAAAEQAAAAEAAAAIAAAADwAAAAZleHBpcnkAAAAAAAUAAAAAay73gQAAAA8AAAAGaG9sZGVyAAAAAAASAAAAAAAAAABlNkKkjeuQKwjkTE+f4q6hFuJ/fbG4lfyjEEJkqH8clQAAAA8AAAAHcHJlbWl1bQAAAAAKAAAAAAAAAAAAAAAAAmJaAAAAAA8AAAADcXR5AAAAAAoAAAAAAAAAAAAAAAAAmJaAAAAADwAAAA1yZXNlcnZlZF9iYXNlAAAAAAAACgAAAAAAAAAAAAAAAAAAAAAAAAAPAAAADnJlc2VydmVkX3F1b3RlAAAAAAAKAAAAAAAAAAAAAAAAAAAAAAAAAA8AAAAGc3RyaWtlAAAAAAAKAAAAAAAAAAAAAAAAR4aMAAAAAA8AAAAGd3JpdGVyAAAAAAASAAAAAAAAAAAPDjRrTjPl+UCMVdAlt7ff2RogA3y3pMc9BlXpE9pyyw=="
+      ],
+      "transfers": [
+        {
+          "asset": "VSTK",
+          "from": "CAMP3IKDAABUS4GJRLYZN3PKAXCYJO37KIPUJQAW6QS67GKRZGXB4FHL",
+          "to": "GAHQ4NDLJYZ6L6KARRK5AJNXW7P5SGRAAN6LPJGHHUDFL2IT3JZMWNX2",
+          "amount": 1
+        }
+      ]
+    }
+  ],
+  "id": 1,
+  "deployment": "1a98ab33f94ac4cb2144c4c2bc49c83bac10ad7982149233731c0712b9650626",
+  "contract": "CAMP3IKDAABUS4GJRLYZN3PKAXCYJO37KIPUJQAW6QS67GKRZGXB4FHL",
+  "expiry": 1798240129,
+  "write": "4486453caf61cb3b9e7681ec8e6bf1907f82c1765e004dbecc8ea856ff00d266",
+  "buy": "123613cd83e0f44ea2d073bb373b385d5d01eab6b23caf4ba7b3a5fb8c93d1a7",
+  "before": {
+    "ledger": 6443287,
+    "status": "Sold",
+    "writerTrustline": false,
+    "balances": {
+      "writer": [
+        null,
+        884
+      ],
+      "buyer": [
+        10,
+        996
+      ],
+      "escrow": [
+        0,
+        120
+      ]
+    },
+    "ticket": {
+      "expiry": "1798240129",
+      "holder": "GBSTMQVERXVZAKYI4RGE7H7CV2QRNYT7PWY3RFP4UMIEEZFIP4OJKP4A",
+      "id": "1",
+      "premium": "40000000",
+      "qty": "10000000",
+      "reserved_base": "0",
+      "reserved_quote": "1200000000",
+      "status": [
+        "Sold"
+      ],
+      "strike": "1200000000",
+      "writer": "GAHQ4NDLJYZ6L6KARRK5AJNXW7P5SGRAAN6LPJGHHUDFL2IT3JZMWNX2"
+    }
+  },
+  "safeExercise": "d3c5e0234ad24a2a1f975301d204a8ccde02755748c6dd303bd568d76ef326cd",
+  "safePaid": {
+    "ledger": 6443288,
+    "status": "DeliveryPending",
+    "writerTrustline": false,
+    "balances": {
+      "writer": [
+        null,
+        884
+      ],
+      "buyer": [
+        9,
+        1116
+      ],
+      "escrow": [
+        1,
+        0
+      ]
+    },
+    "ticket": {
+      "expiry": "1798240129",
+      "holder": "GBSTMQVERXVZAKYI4RGE7H7CV2QRNYT7PWY3RFP4UMIEEZFIP4OJKP4A",
+      "id": "1",
+      "premium": "40000000",
+      "qty": "10000000",
+      "reserved_base": "10000000",
+      "reserved_quote": "0",
+      "status": [
+        "DeliveryPending"
+      ],
+      "strike": "1200000000",
+      "writer": "GAHQ4NDLJYZ6L6KARRK5AJNXW7P5SGRAAN6LPJGHHUDFL2IT3JZMWNX2"
+    }
+  },
+  "simulation": {
+    "ledger": 6443288,
+    "error": "HostError: Error(Contract, #13)"
+  },
+  "blocked": {
+    "ledger": 6443288,
+    "status": "DeliveryPending",
+    "writerTrustline": false,
+    "balances": {
+      "writer": [
+        null,
+        884
+      ],
+      "buyer": [
+        9,
+        1116
+      ],
+      "escrow": [
+        1,
+        0
+      ]
+    },
+    "ticket": {
+      "expiry": "1798240129",
+      "holder": "GBSTMQVERXVZAKYI4RGE7H7CV2QRNYT7PWY3RFP4UMIEEZFIP4OJKP4A",
+      "id": "1",
+      "premium": "40000000",
+      "qty": "10000000",
+      "reserved_base": "10000000",
+      "reserved_quote": "0",
+      "status": [
+        "DeliveryPending"
+      ],
+      "strike": "1200000000",
+      "writer": "GAHQ4NDLJYZ6L6KARRK5AJNXW7P5SGRAAN6LPJGHHUDFL2IT3JZMWNX2"
+    }
+  },
+  "repair": "282a2b2ba2b99d6ac84ecbfda4283c7fccc218dc5ad0112ae5d7a3c8afe3c932",
+  "restored": {
+    "ledger": 6443289,
+    "status": "DeliveryPending",
+    "writerTrustline": true,
+    "balances": {
+      "writer": [
+        0,
+        884
+      ],
+      "buyer": [
+        9,
+        1116
+      ],
+      "escrow": [
+        1,
+        0
+      ]
+    },
+    "ticket": {
+      "expiry": "1798240129",
+      "holder": "GBSTMQVERXVZAKYI4RGE7H7CV2QRNYT7PWY3RFP4UMIEEZFIP4OJKP4A",
+      "id": "1",
+      "premium": "40000000",
+      "qty": "10000000",
+      "reserved_base": "10000000",
+      "reserved_quote": "0",
+      "status": [
+        "DeliveryPending"
+      ],
+      "strike": "1200000000",
+      "writer": "GAHQ4NDLJYZ6L6KARRK5AJNXW7P5SGRAAN6LPJGHHUDFL2IT3JZMWNX2"
+    }
+  },
+  "pendingAfterExpiry": {
+    "ledger": 6443295,
+    "status": "DeliveryPending",
+    "writerTrustline": true,
+    "balances": {
+      "writer": [
+        0,
+        884
+      ],
+      "buyer": [
+        9,
+        1116
+      ],
+      "escrow": [
+        1,
+        0
+      ]
+    },
+    "ticket": {
+      "expiry": "1798240129",
+      "holder": "GBSTMQVERXVZAKYI4RGE7H7CV2QRNYT7PWY3RFP4UMIEEZFIP4OJKP4A",
+      "id": "1",
+      "premium": "40000000",
+      "qty": "10000000",
+      "reserved_base": "10000000",
+      "reserved_quote": "0",
+      "status": [
+        "DeliveryPending"
+      ],
+      "strike": "1200000000",
+      "writer": "GAHQ4NDLJYZ6L6KARRK5AJNXW7P5SGRAAN6LPJGHHUDFL2IT3JZMWNX2"
+    }
+  },
+  "pendingTime": 1798240134,
+  "claim": "fcdb2ccdc096ad639335adaccdf1143a3cfeda26dea337c53342d01e7e165fd7",
+  "after": {
+    "ledger": 6443296,
+    "status": "Claimed",
+    "writerTrustline": true,
+    "balances": {
+      "writer": [
+        1,
+        884
+      ],
+      "buyer": [
+        9,
+        1116
+      ],
+      "escrow": [
+        0,
+        0
+      ]
+    },
+    "ticket": {
+      "expiry": "1798240129",
+      "holder": "GBSTMQVERXVZAKYI4RGE7H7CV2QRNYT7PWY3RFP4UMIEEZFIP4OJKP4A",
+      "id": "1",
+      "premium": "40000000",
+      "qty": "10000000",
+      "reserved_base": "0",
+      "reserved_quote": "0",
+      "status": [
+        "Claimed"
+      ],
+      "strike": "1200000000",
+      "writer": "GAHQ4NDLJYZ6L6KARRK5AJNXW7P5SGRAAN6LPJGHHUDFL2IT3JZMWNX2"
+    }
+  }
+}

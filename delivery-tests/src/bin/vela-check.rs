@@ -1,0 +1,134 @@
+//! Run the safe delivery lifecycle on the release WASM, with simulated signers.
+//! This deterministic path does not induce a missing trustline. Separate host
+//! tests exercise blocked recipients and the Testnet run supplies network data.
+use delivery_tests::{
+    delivery::{Error, Status},
+    Host, ID, NOW, UNIT,
+};
+use serde_json::{json, Value};
+use soroban_sdk::testutils::Ledger;
+
+fn step(h: &Host, action: &str, expiry: u64) -> Value {
+    let mut out =
+        json!({"action":action,"afterExpiry":h.e.ledger().timestamp()>=expiry,"delta":{}});
+    let c = h.client();
+    if action == "start" {
+        out["status"] = json!("Empty");
+        out["holder"] = Value::Null;
+    } else {
+        let t = c.read(&ID);
+        out["status"] = json!(format!("{:?}", t.status));
+        out["holder"] = json!(t.holder.map(|a| {
+            assert_eq!(a, h.buyer);
+            "buyer"
+        }));
+        let reserves = c.reserves();
+        assert_eq!(
+            (t.reserved_base, t.reserved_quote),
+            (reserves.base, reserves.quote)
+        );
+    }
+    h.conserved();
+    for (role, who) in [
+        ("buyer", &h.buyer),
+        ("writer", &h.writer),
+        ("vault", &h.vault),
+    ] {
+        let base = h.balance(&h.base, who) / UNIT;
+        let vusd = h.balance(&h.quote, who) / UNIT;
+        let (b0, q0) = if role == "vault" {
+            (0, 0)
+        } else {
+            (h.initial_base, h.initial_quote)
+        };
+        out[role] = json!({"base":base,"vusd":vusd});
+        out["delta"][role] = json!({"base":base-b0,"vusd":vusd-q0});
+    }
+    out
+}
+
+fn run(qty: i128, strike: i128, premium: i128, days: u64) -> Value {
+    let h = Host::new(qty, strike, premium);
+    let c = h.client();
+    let expiry = NOW + days * 86_400;
+    let mut steps = vec![step(&h, "start", expiry)];
+    c.write(
+        &h.writer,
+        &ID,
+        &(qty * UNIT),
+        &(strike * UNIT),
+        &(premium * UNIT),
+        &expiry,
+    );
+    steps.push(step(&h, "write", expiry));
+    c.buy(&ID, &h.buyer, &(premium * UNIT));
+    steps.push(step(&h, "buy", expiry));
+    c.exercise_safe(&ID, &h.buyer);
+    let initial = step(&h, "exercise_safe", expiry);
+    let repeat_exercise_rejected = c.try_exercise_safe(&ID, &h.buyer) == Err(Ok(Error::NotSold));
+    assert!(repeat_exercise_rejected);
+    assert_eq!(step(&h, "exercise_safe", expiry), initial);
+    steps.push(initial);
+    h.e.ledger().set_timestamp(expiry + 1);
+    c.set_auths(&[]).claim_writer(&ID);
+    let final_state = step(&h, "claim_writer", expiry);
+    let repeat_claim_rejected = c.try_claim_writer(&ID) == Err(Ok(Error::NoPendingDelivery));
+    assert!(repeat_claim_rejected);
+    assert_eq!(step(&h, "claim_writer", expiry), final_state);
+    assert_eq!(c.read(&ID).status, Status::Claimed);
+    steps.push(final_state);
+
+    // Independent control with the same terms, no exercise and a permissionless
+    // release. This branch cannot rewrite the already-exercised position.
+    let alternate = Host::new(qty, strike, premium);
+    let control = alternate.client();
+    control.write(
+        &alternate.writer,
+        &ID,
+        &(qty * UNIT),
+        &(strike * UNIT),
+        &(premium * UNIT),
+        &expiry,
+    );
+    control.buy(&ID, &alternate.buyer, &(premium * UNIT));
+    alternate.e.ledger().set_timestamp(expiry + 1);
+    control.set_auths(&[]).reclaim(&ID);
+    assert_eq!(control.read(&ID).status, Status::Expired);
+    let lapsed = step(&alternate, "reclaim", expiry);
+    json!({"lapsed":lapsed,"side":"put","qty":qty,"strike":strike,"premium":premium,"days":days,"mode":"delivery","steps":steps,
+    "repeatExerciseRejected":repeat_exercise_rejected,"repeatClaimRejected":repeat_claim_rejected})
+}
+
+fn parse(args: &[String]) -> Option<Value> {
+    if !(3..=4).contains(&args.len()) {
+        return None;
+    }
+    let amount = |s: &str| {
+        s.parse::<i128>()
+            .ok()
+            .filter(|n| (1..=1_000_000).contains(n))
+    };
+    let days = if args.len() == 4 {
+        args[3].parse::<u64>().ok()?
+    } else {
+        7
+    };
+    if !(1..=30).contains(&days) {
+        return None;
+    }
+    Some(run(
+        amount(&args[0])?,
+        amount(&args[1])?,
+        amount(&args[2])?,
+        days,
+    ))
+}
+fn main() {
+    match parse(&std::env::args().skip(1).collect::<Vec<_>>()) {
+        Some(value) => println!("{value}"),
+        None => {
+            eprintln!("Usage: vela-check QTY TOTAL_STRIKE TOTAL_PREMIUM [DAYS]\nAmounts are integers in 1..1000000. Duration is 1..30 days and defaults to 7.");
+            std::process::exit(2)
+        }
+    }
+}
