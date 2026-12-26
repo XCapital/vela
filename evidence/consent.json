@@ -1,0 +1,832 @@
+{
+  "network": "Stellar Testnet",
+  "wasm": "fcdbd494c987ecf0b32422b5e5ec7d0a43d455d8291bc0d2d766fe27f15106ef",
+  "writer": "GB6U55XTT3HNVV75USH35UJX2IY72HLG5GQDXO2J555WDAJRB5BIVL5Y",
+  "buyer": "GDQFGQ4FLSYL3AF6ZWZ7FB2BJOOJH2DCRS2O7JWC2Z2RZML6V74LLXNB",
+  "base": {
+    "code": "VSTK",
+    "issuer": "GCBWRNDPOTSMND2OM7EEFHLJNDWZC34WMSSPJS2KPS3S7S4735YGZSAH",
+    "contract": "CDMI3LU6IDWRH53OEXWXSYUPEHDAXU7CJMEIVWPV2Y4D3FXXUDGCDMO5"
+  },
+  "quote": {
+    "code": "VUSD",
+    "issuer": "GCBWRNDPOTSMND2OM7EEFHLJNDWZC34WMSSPJS2KPS3S7S4735YGZSAH",
+    "contract": "CDS2SNMP3OUMOM7Y5B5VQX2W3E56RVCQKNCGIMT4IP5VGI2KU6R4RTLT"
+  },
+  "transactions": [
+    {
+      "label": "Fixture",
+      "outcome": "SUCCESS",
+      "hash": "90678f2fb3c4a8b3a9d3b58e7bf22658f4fa7ce976128491d3b0ac4c1826128f",
+      "ledger": 6455179,
+      "index": 1,
+      "source": "GCBWRNDPOTSMND2OM7EEFHLJNDWZC34WMSSPJS2KPS3S7S4735YGZSAH",
+      "createdAt": 1798299555,
+      "feeStroops": "1000",
+      "events": [
+        "AAAAAAAAAAHXkotywnA8z+r365/0701QSlWouXn8m0UOoshCtNHOYQAAAAEAAAAAAAAABAAAAA8AAAAIdHJhbnNmZXIAAAASAAAAAAAAAACDaLRvdOTGj05nyEKdaWjtkW+WZKT0y0p8ty/Ln99wbAAAABIAAAAAAAAAAH1O9vOeztrX/aSPvtE30jH9HWbpoDu7Se97YYExD0KKAAAADgAAAAZuYXRpdmUAAAAAAAoAAAAAAAAAAAAAAAA7msoA",
+        "AAAAAAAAAAHlqTWP26jHM/joe1hfVtk76NRQU0RkMnxD+1MjSqejyAAAAAEAAAAAAAAAAwAAAA8AAAAEbWludAAAABIAAAAAAAAAAH1O9vOeztrX/aSPvtE30jH9HWbpoDu7Se97YYExD0KKAAAADgAAAD1WVVNEOkdDQldSTkRQT1RTTU5EMk9NN0VFRkhMSk5EV1pDMzRXTVNTUEpTMktQUzNTN1M0NzM1WUdaU0FIAAAAAAAACgAAAAAAAAAAAAAAAlQL5AA=",
+        "AAAAAAAAAAHXkotywnA8z+r365/0701QSlWouXn8m0UOoshCtNHOYQAAAAEAAAAAAAAABAAAAA8AAAAIdHJhbnNmZXIAAAASAAAAAAAAAACDaLRvdOTGj05nyEKdaWjtkW+WZKT0y0p8ty/Ln99wbAAAABIAAAAAAAAAAOBTQ4VcsL2Avs2z8odBS5yT6GKMtO+mwtZ1HLF+r/i1AAAADgAAAAZuYXRpdmUAAAAAAAoAAAAAAAAAAAAAAAA7msoA",
+        "AAAAAAAAAAHYja6eQO0T924l7XlijyHGC9PiSwiK2fXWOD2W96DMIQAAAAEAAAAAAAAAAwAAAA8AAAAEbWludAAAABIAAAAAAAAAAOBTQ4VcsL2Avs2z8odBS5yT6GKMtO+mwtZ1HLF+r/i1AAAADgAAAD1WU1RLOkdDQldSTkRQT1RTTU5EMk9NN0VFRkhMSk5EV1pDMzRXTVNTUEpTMktQUzNTN1M0NzM1WUdaU0FIAAAAAAAACgAAAAAAAAAAAAAAAAX14QA=",
+        "AAAAAAAAAAHlqTWP26jHM/joe1hfVtk76NRQU0RkMnxD+1MjSqejyAAAAAEAAAAAAAAAAwAAAA8AAAAEbWludAAAABIAAAAAAAAAAOBTQ4VcsL2Avs2z8odBS5yT6GKMtO+mwtZ1HLF+r/i1AAAADgAAAD1WVVNEOkdDQldSTkRQT1RTTU5EMk9NN0VFRkhMSk5EV1pDMzRXTVNTUEpTMktQUzNTN1M0NzM1WUdaU0FIAAAAAAAACgAAAAAAAAAAAAAAAlQL5AA="
+      ],
+      "transfers": [
+        {
+          "asset": "XLM",
+          "from": "GCBWRNDPOTSMND2OM7EEFHLJNDWZC34WMSSPJS2KPS3S7S4735YGZSAH",
+          "to": "GB6U55XTT3HNVV75USH35UJX2IY72HLG5GQDXO2J555WDAJRB5BIVL5Y",
+          "amount": 100
+        },
+        {
+          "asset": "XLM",
+          "from": "GCBWRNDPOTSMND2OM7EEFHLJNDWZC34WMSSPJS2KPS3S7S4735YGZSAH",
+          "to": "GDQFGQ4FLSYL3AF6ZWZ7FB2BJOOJH2DCRS2O7JWC2Z2RZML6V74LLXNB",
+          "amount": 100
+        }
+      ]
+    },
+    {
+      "label": "Deploy VSTK",
+      "outcome": "SUCCESS",
+      "hash": "afda73501d10d1a83be217ac6d3d5eb0123a66abbd20941de9cb4b8506dd7611",
+      "ledger": 6455180,
+      "index": 8,
+      "source": "GCBWRNDPOTSMND2OM7EEFHLJNDWZC34WMSSPJS2KPS3S7S4735YGZSAH",
+      "createdAt": 1798299560,
+      "feeStroops": "50521",
+      "events": [],
+      "transfers": []
+    },
+    {
+      "label": "Deploy VUSD",
+      "outcome": "SUCCESS",
+      "hash": "a5a2dd47debc412e531f6ad01bd3ca2ee9a8237fd7bbeecd861c5d91411242fc",
+      "ledger": 6455181,
+      "index": 10,
+      "source": "GCBWRNDPOTSMND2OM7EEFHLJNDWZC34WMSSPJS2KPS3S7S4735YGZSAH",
+      "createdAt": 1798299565,
+      "feeStroops": "50521",
+      "events": [],
+      "transfers": []
+    },
+    {
+      "label": "Upload WASM",
+      "outcome": "SUCCESS",
+      "hash": "5a85f162ba7adeba1d0c79d0f2bb192b81d64927b7d758c955e1885295b3f67e",
+      "ledger": 6455182,
+      "index": 13,
+      "source": "GCBWRNDPOTSMND2OM7EEFHLJNDWZC34WMSSPJS2KPS3S7S4735YGZSAH",
+      "createdAt": 1798299570,
+      "feeStroops": "10279196",
+      "events": [],
+      "transfers": []
+    },
+    {
+      "label": "Deploy Vela",
+      "outcome": "SUCCESS",
+      "hash": "691c323c667a37a86aada5f369b060e6793e00de7802e989835c592647dcb724",
+      "ledger": 6455183,
+      "index": 12,
+      "source": "GCBWRNDPOTSMND2OM7EEFHLJNDWZC34WMSSPJS2KPS3S7S4735YGZSAH",
+      "createdAt": 1798299575,
+      "feeStroops": "38331",
+      "events": [],
+      "transfers": []
+    },
+    {
+      "label": "Write put",
+      "outcome": "SUCCESS",
+      "hash": "06279abd39ddaff4e23287fae5a6d273d64811bceaa59417c7fb5a163bc7bdcc",
+      "ledger": 6455184,
+      "index": 21,
+      "source": "GB6U55XTT3HNVV75USH35UJX2IY72HLG5GQDXO2J555WDAJRB5BIVL5Y",
+      "createdAt": 1798299580,
+      "feeStroops": "92152986",
+      "events": [
+        "AAAAAAAAAAHlqTWP26jHM/joe1hfVtk76NRQU0RkMnxD+1MjSqejyAAAAAEAAAAAAAAABAAAAA8AAAAIdHJhbnNmZXIAAAASAAAAAAAAAAB9Tvbzns7a1/2kj77RN9Ix/R1m6aA7u0nve2GBMQ9CigAAABIAAAAB7N6MKbdSX/uU6fo6Z3ucuiR6A/58TScj1DZkMSLIciUAAAAOAAAAPVZVU0Q6R0NCV1JORFBPVFNNTkQyT003RUVGSExKTkRXWkMzNFdNU1NQSlMyS1BTM1M3UzQ3MzVZR1pTQUgAAAAAAAAKAAAAAAAAAAAAAAAAR4aMAA==",
+        "AAAAAAAAAAHs3owpt1Jf+5Tp+jpne5y6JHoD/nxNJyPUNmQxIshyJQAAAAEAAAAAAAAAAwAAAA8AAAAIZGVsaXZlcnkAAAAFAAAAAAAAAAEAAAAQAAAAAQAAAAEAAAAPAAAABE9wZW4AAAARAAAAAQAAAAgAAAAPAAAABmV4cGlyeQAAAAAABQAAAABrL+AvAAAADwAAAAZob2xkZXIAAAAAAAEAAAAPAAAAB3ByZW1pdW0AAAAACgAAAAAAAAAAAAAAAAJiWgAAAAAPAAAAA3F0eQAAAAAKAAAAAAAAAAAAAAAAAJiWgAAAAA8AAAANcmVzZXJ2ZWRfYmFzZQAAAAAAAAoAAAAAAAAAAAAAAAAAAAAAAAAADwAAAA5yZXNlcnZlZF9xdW90ZQAAAAAACgAAAAAAAAAAAAAAAEeGjAAAAAAPAAAABnN0cmlrZQAAAAAACgAAAAAAAAAAAAAAAEeGjAAAAAAPAAAABndyaXRlcgAAAAAAEgAAAAAAAAAAfU72857O2tf9pI++0TfSMf0dZumgO7tJ73thgTEPQoo="
+      ],
+      "transfers": [
+        {
+          "asset": "VUSD",
+          "from": "GB6U55XTT3HNVV75USH35UJX2IY72HLG5GQDXO2J555WDAJRB5BIVL5Y",
+          "to": "CDWN5DBJW5JF764U5H5DUZ33TS5CI6QD7Z6E2JZD2Q3GIMJCZBZCK6CL",
+          "amount": 120
+        }
+      ]
+    },
+    {
+      "label": "Approve ticket",
+      "outcome": "SUCCESS",
+      "hash": "d48b501ec52ddc08f1a56eda57c78032fdca33a1386db35874956b1804e98236",
+      "ledger": 6455185,
+      "index": 14,
+      "source": "GCBWRNDPOTSMND2OM7EEFHLJNDWZC34WMSSPJS2KPS3S7S4735YGZSAH",
+      "createdAt": 1798299585,
+      "feeStroops": "249502",
+      "events": [
+        "AAAAAAAAAAHs3owpt1Jf+5Tp+jpne5y6JHoD/nxNJyPUNmQxIshyJQAAAAEAAAAAAAAAAgAAAA8AAAAHY29uc2VudAAAAAAFAAAAAAAAAAEAAAARAAAAAQAAAAgAAAAPAAAABWFkbWluAAAAAAAAEgAAAAAAAAAAg2i0b3Tkxo9OZ8hCnWlo7ZFvlmSk9MtKfLcvy5/fcGwAAAAPAAAAB2FsbG93ZWQAAAAAAAAAAAEAAAAPAAAABWJ1eWVyAAAAAAAAEgAAAAAAAAAA4FNDhVywvYC+zbPyh0FLnJPoYoy076bC1nUcsX6v+LUAAAAPAAAABmV4cGlyeQAAAAAABQAAAABrL+AvAAAADwAAAAdwcmVtaXVtAAAAAAoAAAAAAAAAAAAAAAACYloAAAAADwAAAANxdHkAAAAACgAAAAAAAAAAAAAAAACYloAAAAAPAAAABnN0cmlrZQAAAAAACgAAAAAAAAAAAAAAAEeGjAAAAAAPAAAABndyaXRlcgAAAAAAEgAAAAAAAAAAfU72857O2tf9pI++0TfSMf0dZumgO7tJ73thgTEPQoo="
+      ],
+      "transfers": []
+    },
+    {
+      "label": "Buy put",
+      "outcome": "SUCCESS",
+      "hash": "0b89833ad95b84dc20d8133f2dd6ff48e4ecee7f0fa6eabd270f01a54af51c8f",
+      "ledger": 6455186,
+      "index": 18,
+      "source": "GDQFGQ4FLSYL3AF6ZWZ7FB2BJOOJH2DCRS2O7JWC2Z2RZML6V74LLXNB",
+      "createdAt": 1798299590,
+      "feeStroops": "51111",
+      "events": [
+        "AAAAAAAAAAHlqTWP26jHM/joe1hfVtk76NRQU0RkMnxD+1MjSqejyAAAAAEAAAAAAAAABAAAAA8AAAAIdHJhbnNmZXIAAAASAAAAAAAAAADgU0OFXLC9gL7Ns/KHQUuck+hijLTvpsLWdRyxfq/4tQAAABIAAAAAAAAAAH1O9vOeztrX/aSPvtE30jH9HWbpoDu7Se97YYExD0KKAAAADgAAAD1WVVNEOkdDQldSTkRQT1RTTU5EMk9NN0VFRkhMSk5EV1pDMzRXTVNTUEpTMktQUzNTN1M0NzM1WUdaU0FIAAAAAAAACgAAAAAAAAAAAAAAAAJiWgA=",
+        "AAAAAAAAAAHs3owpt1Jf+5Tp+jpne5y6JHoD/nxNJyPUNmQxIshyJQAAAAEAAAAAAAAAAwAAAA8AAAAIZGVsaXZlcnkAAAAFAAAAAAAAAAEAAAAQAAAAAQAAAAEAAAAPAAAABFNvbGQAAAARAAAAAQAAAAgAAAAPAAAABmV4cGlyeQAAAAAABQAAAABrL+AvAAAADwAAAAZob2xkZXIAAAAAABIAAAAAAAAAAOBTQ4VcsL2Avs2z8odBS5yT6GKMtO+mwtZ1HLF+r/i1AAAADwAAAAdwcmVtaXVtAAAAAAoAAAAAAAAAAAAAAAACYloAAAAADwAAAANxdHkAAAAACgAAAAAAAAAAAAAAAACYloAAAAAPAAAADXJlc2VydmVkX2Jhc2UAAAAAAAAKAAAAAAAAAAAAAAAAAAAAAAAAAA8AAAAOcmVzZXJ2ZWRfcXVvdGUAAAAAAAoAAAAAAAAAAAAAAABHhowAAAAADwAAAAZzdHJpa2UAAAAAAAoAAAAAAAAAAAAAAABHhowAAAAADwAAAAZ3cml0ZXIAAAAAABIAAAAAAAAAAH1O9vOeztrX/aSPvtE30jH9HWbpoDu7Se97YYExD0KK"
+      ],
+      "transfers": [
+        {
+          "asset": "VUSD",
+          "from": "GDQFGQ4FLSYL3AF6ZWZ7FB2BJOOJH2DCRS2O7JWC2Z2RZML6V74LLXNB",
+          "to": "GB6U55XTT3HNVV75USH35UJX2IY72HLG5GQDXO2J555WDAJRB5BIVL5Y",
+          "amount": 4
+        }
+      ]
+    },
+    {
+      "label": "Revoke writer VSTK",
+      "outcome": "SUCCESS",
+      "hash": "b756d0d8c49bbeae1c42a9c6e8ba9d94d35c125f6925604776a58b4d85458d14",
+      "ledger": 6455187,
+      "index": 5,
+      "source": "GCBWRNDPOTSMND2OM7EEFHLJNDWZC34WMSSPJS2KPS3S7S4735YGZSAH",
+      "createdAt": 1798299595,
+      "feeStroops": "100",
+      "events": [
+        "AAAAAAAAAAHYja6eQO0T924l7XlijyHGC9PiSwiK2fXWOD2W96DMIQAAAAEAAAAAAAAAAwAAAA8AAAAOc2V0X2F1dGhvcml6ZWQAAAAAABIAAAAAAAAAAH1O9vOeztrX/aSPvtE30jH9HWbpoDu7Se97YYExD0KKAAAADgAAAD1WU1RLOkdDQldSTkRQT1RTTU5EMk9NN0VFRkhMSk5EV1pDMzRXTVNTUEpTMktQUzNTN1M0NzM1WUdaU0FIAAAAAAAAAAAAAAA="
+      ],
+      "transfers": []
+    },
+    {
+      "label": "Withdraw consent",
+      "outcome": "SUCCESS",
+      "hash": "d50931972aca7dbc8100fa43688f5f77ff5c5c6572e4860738a4c570bcfb0958",
+      "ledger": 6455188,
+      "index": 22,
+      "source": "GCBWRNDPOTSMND2OM7EEFHLJNDWZC34WMSSPJS2KPS3S7S4735YGZSAH",
+      "createdAt": 1798299600,
+      "feeStroops": "5181",
+      "events": [
+        "AAAAAAAAAAHs3owpt1Jf+5Tp+jpne5y6JHoD/nxNJyPUNmQxIshyJQAAAAEAAAAAAAAAAgAAAA8AAAAHY29uc2VudAAAAAAFAAAAAAAAAAEAAAARAAAAAQAAAAgAAAAPAAAABWFkbWluAAAAAAAAEgAAAAAAAAAAg2i0b3Tkxo9OZ8hCnWlo7ZFvlmSk9MtKfLcvy5/fcGwAAAAPAAAAB2FsbG93ZWQAAAAAAAAAAAAAAAAPAAAABWJ1eWVyAAAAAAAAEgAAAAAAAAAA4FNDhVywvYC+zbPyh0FLnJPoYoy076bC1nUcsX6v+LUAAAAPAAAABmV4cGlyeQAAAAAABQAAAABrL+AvAAAADwAAAAdwcmVtaXVtAAAAAAoAAAAAAAAAAAAAAAACYloAAAAADwAAAANxdHkAAAAACgAAAAAAAAAAAAAAAACYloAAAAAPAAAABnN0cmlrZQAAAAAACgAAAAAAAAAAAAAAAEeGjAAAAAAPAAAABndyaXRlcgAAAAAAEgAAAAAAAAAAfU72857O2tf9pI++0TfSMf0dZumgO7tJ73thgTEPQoo="
+      ],
+      "transfers": []
+    },
+    {
+      "label": "Exercise denied",
+      "outcome": "FAILED",
+      "hash": "f566d14f4899784ec85ece2667e833dd77e9ff6088dc1bc39ca17669fdb1b1a0",
+      "ledger": 6455189,
+      "index": 32,
+      "source": "GDQFGQ4FLSYL3AF6ZWZ7FB2BJOOJH2DCRS2O7JWC2Z2RZML6V74LLXNB",
+      "createdAt": 1798299605,
+      "feeStroops": "14689",
+      "events": [],
+      "transfers": []
+    },
+    {
+      "label": "Reapprove custody",
+      "outcome": "SUCCESS",
+      "hash": "387bb7722101c420d8ca99b7c3315b553b2215c7191f400e1a35bd71088e1539",
+      "ledger": 6455190,
+      "index": 30,
+      "source": "GCBWRNDPOTSMND2OM7EEFHLJNDWZC34WMSSPJS2KPS3S7S4735YGZSAH",
+      "createdAt": 1798299610,
+      "feeStroops": "5181",
+      "events": [
+        "AAAAAAAAAAHs3owpt1Jf+5Tp+jpne5y6JHoD/nxNJyPUNmQxIshyJQAAAAEAAAAAAAAAAgAAAA8AAAAHY29uc2VudAAAAAAFAAAAAAAAAAEAAAARAAAAAQAAAAgAAAAPAAAABWFkbWluAAAAAAAAEgAAAAAAAAAAg2i0b3Tkxo9OZ8hCnWlo7ZFvlmSk9MtKfLcvy5/fcGwAAAAPAAAAB2FsbG93ZWQAAAAAAAAAAAEAAAAPAAAABWJ1eWVyAAAAAAAAEgAAAAAAAAAA4FNDhVywvYC+zbPyh0FLnJPoYoy076bC1nUcsX6v+LUAAAAPAAAABmV4cGlyeQAAAAAABQAAAABrL+AvAAAADwAAAAdwcmVtaXVtAAAAAAoAAAAAAAAAAAAAAAACYloAAAAADwAAAANxdHkAAAAACgAAAAAAAAAAAAAAAACYloAAAAAPAAAABnN0cmlrZQAAAAAACgAAAAAAAAAAAAAAAEeGjAAAAAAPAAAABndyaXRlcgAAAAAAEgAAAAAAAAAAfU72857O2tf9pI++0TfSMf0dZumgO7tJ73thgTEPQoo="
+      ],
+      "transfers": []
+    },
+    {
+      "label": "Reserve delivery",
+      "outcome": "SUCCESS",
+      "hash": "f257f0ae77b3b3da874f666ce669276dbbb0e279f005a7c7126b20c1741ed60d",
+      "ledger": 6455191,
+      "index": 36,
+      "source": "GDQFGQ4FLSYL3AF6ZWZ7FB2BJOOJH2DCRS2O7JWC2Z2RZML6V74LLXNB",
+      "createdAt": 1798299615,
+      "feeStroops": "123213",
+      "events": [
+        "AAAAAAAAAAHYja6eQO0T924l7XlijyHGC9PiSwiK2fXWOD2W96DMIQAAAAEAAAAAAAAABAAAAA8AAAAIdHJhbnNmZXIAAAASAAAAAAAAAADgU0OFXLC9gL7Ns/KHQUuck+hijLTvpsLWdRyxfq/4tQAAABIAAAAB7N6MKbdSX/uU6fo6Z3ucuiR6A/58TScj1DZkMSLIciUAAAAOAAAAPVZTVEs6R0NCV1JORFBPVFNNTkQyT003RUVGSExKTkRXWkMzNFdNU1NQSlMyS1BTM1M3UzQ3MzVZR1pTQUgAAAAAAAAKAAAAAAAAAAAAAAAAAJiWgA==",
+        "AAAAAAAAAAHlqTWP26jHM/joe1hfVtk76NRQU0RkMnxD+1MjSqejyAAAAAEAAAAAAAAABAAAAA8AAAAIdHJhbnNmZXIAAAASAAAAAezejCm3Ul/7lOn6Omd7nLokegP+fE0nI9Q2ZDEiyHIlAAAAEgAAAAAAAAAA4FNDhVywvYC+zbPyh0FLnJPoYoy076bC1nUcsX6v+LUAAAAOAAAAPVZVU0Q6R0NCV1JORFBPVFNNTkQyT003RUVGSExKTkRXWkMzNFdNU1NQSlMyS1BTM1M3UzQ3MzVZR1pTQUgAAAAAAAAKAAAAAAAAAAAAAAAAR4aMAA==",
+        "AAAAAAAAAAHs3owpt1Jf+5Tp+jpne5y6JHoD/nxNJyPUNmQxIshyJQAAAAEAAAAAAAAAAwAAAA8AAAAIZGVsaXZlcnkAAAAFAAAAAAAAAAEAAAAQAAAAAQAAAAEAAAAPAAAAD0RlbGl2ZXJ5UGVuZGluZwAAAAARAAAAAQAAAAgAAAAPAAAABmV4cGlyeQAAAAAABQAAAABrL+AvAAAADwAAAAZob2xkZXIAAAAAABIAAAAAAAAAAOBTQ4VcsL2Avs2z8odBS5yT6GKMtO+mwtZ1HLF+r/i1AAAADwAAAAdwcmVtaXVtAAAAAAoAAAAAAAAAAAAAAAACYloAAAAADwAAAANxdHkAAAAACgAAAAAAAAAAAAAAAACYloAAAAAPAAAADXJlc2VydmVkX2Jhc2UAAAAAAAAKAAAAAAAAAAAAAAAAAJiWgAAAAA8AAAAOcmVzZXJ2ZWRfcXVvdGUAAAAAAAoAAAAAAAAAAAAAAAAAAAAAAAAADwAAAAZzdHJpa2UAAAAAAAoAAAAAAAAAAAAAAABHhowAAAAADwAAAAZ3cml0ZXIAAAAAABIAAAAAAAAAAH1O9vOeztrX/aSPvtE30jH9HWbpoDu7Se97YYExD0KK"
+      ],
+      "transfers": [
+        {
+          "asset": "VSTK",
+          "from": "GDQFGQ4FLSYL3AF6ZWZ7FB2BJOOJH2DCRS2O7JWC2Z2RZML6V74LLXNB",
+          "to": "CDWN5DBJW5JF764U5H5DUZ33TS5CI6QD7Z6E2JZD2Q3GIMJCZBZCK6CL",
+          "amount": 1
+        },
+        {
+          "asset": "VUSD",
+          "from": "CDWN5DBJW5JF764U5H5DUZ33TS5CI6QD7Z6E2JZD2Q3GIMJCZBZCK6CL",
+          "to": "GDQFGQ4FLSYL3AF6ZWZ7FB2BJOOJH2DCRS2O7JWC2Z2RZML6V74LLXNB",
+          "amount": 120
+        }
+      ]
+    },
+    {
+      "label": "Restore writer VSTK",
+      "outcome": "SUCCESS",
+      "hash": "7ee707b22f966dd58bc818f3be50a0a7a4546d0a72e2632936f58aa13040bf9a",
+      "ledger": 6455209,
+      "index": 7,
+      "source": "GCBWRNDPOTSMND2OM7EEFHLJNDWZC34WMSSPJS2KPS3S7S4735YGZSAH",
+      "createdAt": 1798299705,
+      "feeStroops": "100",
+      "events": [
+        "AAAAAAAAAAHYja6eQO0T924l7XlijyHGC9PiSwiK2fXWOD2W96DMIQAAAAEAAAAAAAAAAwAAAA8AAAAOc2V0X2F1dGhvcml6ZWQAAAAAABIAAAAAAAAAAH1O9vOeztrX/aSPvtE30jH9HWbpoDu7Se97YYExD0KKAAAADgAAAD1WU1RLOkdDQldSTkRQT1RTTU5EMk9NN0VFRkhMSk5EV1pDMzRXTVNTUEpTMktQUzNTN1M0NzM1WUdaU0FIAAAAAAAAAAAAAAE="
+      ],
+      "transfers": []
+    },
+    {
+      "label": "Deliver to writer",
+      "outcome": "SUCCESS",
+      "hash": "c82fdb7ca915740ab117793b30e553a8c6c3dd4c58eb6078bf4256ec420fc360",
+      "ledger": 6455210,
+      "index": 9,
+      "source": "GDQFGQ4FLSYL3AF6ZWZ7FB2BJOOJH2DCRS2O7JWC2Z2RZML6V74LLXNB",
+      "createdAt": 1798299710,
+      "feeStroops": "10478",
+      "events": [
+        "AAAAAAAAAAHYja6eQO0T924l7XlijyHGC9PiSwiK2fXWOD2W96DMIQAAAAEAAAAAAAAABAAAAA8AAAAIdHJhbnNmZXIAAAASAAAAAezejCm3Ul/7lOn6Omd7nLokegP+fE0nI9Q2ZDEiyHIlAAAAEgAAAAAAAAAAfU72857O2tf9pI++0TfSMf0dZumgO7tJ73thgTEPQooAAAAOAAAAPVZTVEs6R0NCV1JORFBPVFNNTkQyT003RUVGSExKTkRXWkMzNFdNU1NQSlMyS1BTM1M3UzQ3MzVZR1pTQUgAAAAAAAAKAAAAAAAAAAAAAAAAAJiWgA==",
+        "AAAAAAAAAAHs3owpt1Jf+5Tp+jpne5y6JHoD/nxNJyPUNmQxIshyJQAAAAEAAAAAAAAAAwAAAA8AAAAIZGVsaXZlcnkAAAAFAAAAAAAAAAEAAAAQAAAAAQAAAAEAAAAPAAAAB0NsYWltZWQAAAAAEQAAAAEAAAAIAAAADwAAAAZleHBpcnkAAAAAAAUAAAAAay/gLwAAAA8AAAAGaG9sZGVyAAAAAAASAAAAAAAAAADgU0OFXLC9gL7Ns/KHQUuck+hijLTvpsLWdRyxfq/4tQAAAA8AAAAHcHJlbWl1bQAAAAAKAAAAAAAAAAAAAAAAAmJaAAAAAA8AAAADcXR5AAAAAAoAAAAAAAAAAAAAAAAAmJaAAAAADwAAAA1yZXNlcnZlZF9iYXNlAAAAAAAACgAAAAAAAAAAAAAAAAAAAAAAAAAPAAAADnJlc2VydmVkX3F1b3RlAAAAAAAKAAAAAAAAAAAAAAAAAAAAAAAAAA8AAAAGc3RyaWtlAAAAAAAKAAAAAAAAAAAAAAAAR4aMAAAAAA8AAAAGd3JpdGVyAAAAAAASAAAAAAAAAAB9Tvbzns7a1/2kj77RN9Ix/R1m6aA7u0nve2GBMQ9Cig=="
+      ],
+      "transfers": [
+        {
+          "asset": "VSTK",
+          "from": "CDWN5DBJW5JF764U5H5DUZ33TS5CI6QD7Z6E2JZD2Q3GIMJCZBZCK6CL",
+          "to": "GB6U55XTT3HNVV75USH35UJX2IY72HLG5GQDXO2J555WDAJRB5BIVL5Y",
+          "amount": 1
+        }
+      ]
+    }
+  ],
+  "simulations": {
+    "policy": {
+      "ledger": 6455188,
+      "error": "HostError: Error(Contract, #12)"
+    },
+    "writer": {
+      "ledger": 6455191,
+      "error": "HostError: Error(Contract, #11)"
+    },
+    "second": {
+      "ledger": 6455210,
+      "error": "HostError: Error(Contract, #10)"
+    }
+  },
+  "id": 1,
+  "deployment": "691c323c667a37a86aada5f369b060e6793e00de7802e989835c592647dcb724",
+  "contract": "CDWN5DBJW5JF764U5H5DUZ33TS5CI6QD7Z6E2JZD2Q3GIMJCZBZCK6CL",
+  "expiry": 1798299695,
+  "write": "06279abd39ddaff4e23287fae5a6d273d64811bceaa59417c7fb5a163bc7bdcc",
+  "approve": "d48b501ec52ddc08f1a56eda57c78032fdca33a1386db35874956b1804e98236",
+  "buy": "0b89833ad95b84dc20d8133f2dd6ff48e4ecee7f0fa6eabd270f01a54af51c8f",
+  "before": {
+    "ledger": 6455186,
+    "status": "Sold",
+    "writerTrustline": true,
+    "balances": {
+      "writer": [
+        0,
+        884
+      ],
+      "buyer": [
+        10,
+        996
+      ],
+      "escrow": [
+        0,
+        120
+      ]
+    },
+    "ticket": {
+      "expiry": "1798299695",
+      "holder": "GDQFGQ4FLSYL3AF6ZWZ7FB2BJOOJH2DCRS2O7JWC2Z2RZML6V74LLXNB",
+      "id": "1",
+      "premium": "40000000",
+      "qty": "10000000",
+      "reserved_base": "0",
+      "reserved_quote": "1200000000",
+      "status": [
+        "Sold"
+      ],
+      "strike": "1200000000",
+      "writer": "GB6U55XTT3HNVV75USH35UJX2IY72HLG5GQDXO2J555WDAJRB5BIVL5Y"
+    },
+    "issuerFlags": 2,
+    "authorized": {
+      "writer": true,
+      "buyer": true,
+      "escrow": true
+    },
+    "escrowEntry": false,
+    "reserves": [
+      0,
+      120
+    ]
+  },
+  "revokeWriter": "b756d0d8c49bbeae1c42a9c6e8ba9d94d35c125f6925604776a58b4d85458d14",
+  "writerRevoked": {
+    "ledger": 6455187,
+    "status": "Sold",
+    "writerTrustline": true,
+    "balances": {
+      "writer": [
+        0,
+        884
+      ],
+      "buyer": [
+        10,
+        996
+      ],
+      "escrow": [
+        0,
+        120
+      ]
+    },
+    "ticket": {
+      "expiry": "1798299695",
+      "holder": "GDQFGQ4FLSYL3AF6ZWZ7FB2BJOOJH2DCRS2O7JWC2Z2RZML6V74LLXNB",
+      "id": "1",
+      "premium": "40000000",
+      "qty": "10000000",
+      "reserved_base": "0",
+      "reserved_quote": "1200000000",
+      "status": [
+        "Sold"
+      ],
+      "strike": "1200000000",
+      "writer": "GB6U55XTT3HNVV75USH35UJX2IY72HLG5GQDXO2J555WDAJRB5BIVL5Y"
+    },
+    "issuerFlags": 2,
+    "authorized": {
+      "writer": false,
+      "buyer": true,
+      "escrow": true
+    },
+    "escrowEntry": false,
+    "reserves": [
+      0,
+      120
+    ]
+  },
+  "preparedHash": "f566d14f4899784ec85ece2667e833dd77e9ff6088dc1bc39ca17669fdb1b1a0",
+  "withdraw": "d50931972aca7dbc8100fa43688f5f77ff5c5c6572e4860738a4c570bcfb0958",
+  "stopped": {
+    "ledger": 6455188,
+    "status": "Sold",
+    "writerTrustline": true,
+    "balances": {
+      "writer": [
+        0,
+        884
+      ],
+      "buyer": [
+        10,
+        996
+      ],
+      "escrow": [
+        0,
+        120
+      ]
+    },
+    "ticket": {
+      "expiry": "1798299695",
+      "holder": "GDQFGQ4FLSYL3AF6ZWZ7FB2BJOOJH2DCRS2O7JWC2Z2RZML6V74LLXNB",
+      "id": "1",
+      "premium": "40000000",
+      "qty": "10000000",
+      "reserved_base": "0",
+      "reserved_quote": "1200000000",
+      "status": [
+        "Sold"
+      ],
+      "strike": "1200000000",
+      "writer": "GB6U55XTT3HNVV75USH35UJX2IY72HLG5GQDXO2J555WDAJRB5BIVL5Y"
+    },
+    "issuerFlags": 2,
+    "authorized": {
+      "writer": false,
+      "buyer": true,
+      "escrow": true
+    },
+    "escrowEntry": false,
+    "reserves": [
+      0,
+      120
+    ]
+  },
+  "refused": {
+    "ledger": 6455188,
+    "status": "Sold",
+    "writerTrustline": true,
+    "balances": {
+      "writer": [
+        0,
+        884
+      ],
+      "buyer": [
+        10,
+        996
+      ],
+      "escrow": [
+        0,
+        120
+      ]
+    },
+    "ticket": {
+      "expiry": "1798299695",
+      "holder": "GDQFGQ4FLSYL3AF6ZWZ7FB2BJOOJH2DCRS2O7JWC2Z2RZML6V74LLXNB",
+      "id": "1",
+      "premium": "40000000",
+      "qty": "10000000",
+      "reserved_base": "0",
+      "reserved_quote": "1200000000",
+      "status": [
+        "Sold"
+      ],
+      "strike": "1200000000",
+      "writer": "GB6U55XTT3HNVV75USH35UJX2IY72HLG5GQDXO2J555WDAJRB5BIVL5Y"
+    },
+    "issuerFlags": 2,
+    "authorized": {
+      "writer": false,
+      "buyer": true,
+      "escrow": true
+    },
+    "escrowEntry": false,
+    "reserves": [
+      0,
+      120
+    ]
+  },
+  "failed": "f566d14f4899784ec85ece2667e833dd77e9ff6088dc1bc39ca17669fdb1b1a0",
+  "afterFailure": {
+    "ledger": 6455189,
+    "status": "Sold",
+    "writerTrustline": true,
+    "balances": {
+      "writer": [
+        0,
+        884
+      ],
+      "buyer": [
+        10,
+        996
+      ],
+      "escrow": [
+        0,
+        120
+      ]
+    },
+    "ticket": {
+      "expiry": "1798299695",
+      "holder": "GDQFGQ4FLSYL3AF6ZWZ7FB2BJOOJH2DCRS2O7JWC2Z2RZML6V74LLXNB",
+      "id": "1",
+      "premium": "40000000",
+      "qty": "10000000",
+      "reserved_base": "0",
+      "reserved_quote": "1200000000",
+      "status": [
+        "Sold"
+      ],
+      "strike": "1200000000",
+      "writer": "GB6U55XTT3HNVV75USH35UJX2IY72HLG5GQDXO2J555WDAJRB5BIVL5Y"
+    },
+    "issuerFlags": 2,
+    "authorized": {
+      "writer": false,
+      "buyer": true,
+      "escrow": true
+    },
+    "escrowEntry": false,
+    "reserves": [
+      0,
+      120
+    ]
+  },
+  "reapprove": "387bb7722101c420d8ca99b7c3315b553b2215c7191f400e1a35bd71088e1539",
+  "permitted": {
+    "ledger": 6455190,
+    "status": "Sold",
+    "writerTrustline": true,
+    "balances": {
+      "writer": [
+        0,
+        884
+      ],
+      "buyer": [
+        10,
+        996
+      ],
+      "escrow": [
+        0,
+        120
+      ]
+    },
+    "ticket": {
+      "expiry": "1798299695",
+      "holder": "GDQFGQ4FLSYL3AF6ZWZ7FB2BJOOJH2DCRS2O7JWC2Z2RZML6V74LLXNB",
+      "id": "1",
+      "premium": "40000000",
+      "qty": "10000000",
+      "reserved_base": "0",
+      "reserved_quote": "1200000000",
+      "status": [
+        "Sold"
+      ],
+      "strike": "1200000000",
+      "writer": "GB6U55XTT3HNVV75USH35UJX2IY72HLG5GQDXO2J555WDAJRB5BIVL5Y"
+    },
+    "issuerFlags": 2,
+    "authorized": {
+      "writer": false,
+      "buyer": true,
+      "escrow": true
+    },
+    "escrowEntry": false,
+    "reserves": [
+      0,
+      120
+    ]
+  },
+  "safeExercise": "f257f0ae77b3b3da874f666ce669276dbbb0e279f005a7c7126b20c1741ed60d",
+  "safePaid": {
+    "ledger": 6455191,
+    "status": "DeliveryPending",
+    "writerTrustline": true,
+    "balances": {
+      "writer": [
+        0,
+        884
+      ],
+      "buyer": [
+        9,
+        1116
+      ],
+      "escrow": [
+        1,
+        0
+      ]
+    },
+    "ticket": {
+      "expiry": "1798299695",
+      "holder": "GDQFGQ4FLSYL3AF6ZWZ7FB2BJOOJH2DCRS2O7JWC2Z2RZML6V74LLXNB",
+      "id": "1",
+      "premium": "40000000",
+      "qty": "10000000",
+      "reserved_base": "10000000",
+      "reserved_quote": "0",
+      "status": [
+        "DeliveryPending"
+      ],
+      "strike": "1200000000",
+      "writer": "GB6U55XTT3HNVV75USH35UJX2IY72HLG5GQDXO2J555WDAJRB5BIVL5Y"
+    },
+    "issuerFlags": 2,
+    "authorized": {
+      "writer": false,
+      "buyer": true,
+      "escrow": true
+    },
+    "escrowEntry": true,
+    "reserves": [
+      1,
+      0
+    ]
+  },
+  "writerBlocked": {
+    "ledger": 6455191,
+    "status": "DeliveryPending",
+    "writerTrustline": true,
+    "balances": {
+      "writer": [
+        0,
+        884
+      ],
+      "buyer": [
+        9,
+        1116
+      ],
+      "escrow": [
+        1,
+        0
+      ]
+    },
+    "ticket": {
+      "expiry": "1798299695",
+      "holder": "GDQFGQ4FLSYL3AF6ZWZ7FB2BJOOJH2DCRS2O7JWC2Z2RZML6V74LLXNB",
+      "id": "1",
+      "premium": "40000000",
+      "qty": "10000000",
+      "reserved_base": "10000000",
+      "reserved_quote": "0",
+      "status": [
+        "DeliveryPending"
+      ],
+      "strike": "1200000000",
+      "writer": "GB6U55XTT3HNVV75USH35UJX2IY72HLG5GQDXO2J555WDAJRB5BIVL5Y"
+    },
+    "issuerFlags": 2,
+    "authorized": {
+      "writer": false,
+      "buyer": true,
+      "escrow": true
+    },
+    "escrowEntry": true,
+    "reserves": [
+      1,
+      0
+    ]
+  },
+  "pendingAfterExpiry": {
+    "ledger": 6455208,
+    "status": "DeliveryPending",
+    "writerTrustline": true,
+    "balances": {
+      "writer": [
+        0,
+        884
+      ],
+      "buyer": [
+        9,
+        1116
+      ],
+      "escrow": [
+        1,
+        0
+      ]
+    },
+    "ticket": {
+      "expiry": "1798299695",
+      "holder": "GDQFGQ4FLSYL3AF6ZWZ7FB2BJOOJH2DCRS2O7JWC2Z2RZML6V74LLXNB",
+      "id": "1",
+      "premium": "40000000",
+      "qty": "10000000",
+      "reserved_base": "10000000",
+      "reserved_quote": "0",
+      "status": [
+        "DeliveryPending"
+      ],
+      "strike": "1200000000",
+      "writer": "GB6U55XTT3HNVV75USH35UJX2IY72HLG5GQDXO2J555WDAJRB5BIVL5Y"
+    },
+    "issuerFlags": 2,
+    "authorized": {
+      "writer": false,
+      "buyer": true,
+      "escrow": true
+    },
+    "escrowEntry": true,
+    "reserves": [
+      1,
+      0
+    ]
+  },
+  "pendingTime": 1798299700,
+  "restoreWriter": "7ee707b22f966dd58bc818f3be50a0a7a4546d0a72e2632936f58aa13040bf9a",
+  "restored": {
+    "ledger": 6455209,
+    "status": "DeliveryPending",
+    "writerTrustline": true,
+    "balances": {
+      "writer": [
+        0,
+        884
+      ],
+      "buyer": [
+        9,
+        1116
+      ],
+      "escrow": [
+        1,
+        0
+      ]
+    },
+    "ticket": {
+      "expiry": "1798299695",
+      "holder": "GDQFGQ4FLSYL3AF6ZWZ7FB2BJOOJH2DCRS2O7JWC2Z2RZML6V74LLXNB",
+      "id": "1",
+      "premium": "40000000",
+      "qty": "10000000",
+      "reserved_base": "10000000",
+      "reserved_quote": "0",
+      "status": [
+        "DeliveryPending"
+      ],
+      "strike": "1200000000",
+      "writer": "GB6U55XTT3HNVV75USH35UJX2IY72HLG5GQDXO2J555WDAJRB5BIVL5Y"
+    },
+    "issuerFlags": 2,
+    "authorized": {
+      "writer": true,
+      "buyer": true,
+      "escrow": true
+    },
+    "escrowEntry": true,
+    "reserves": [
+      1,
+      0
+    ]
+  },
+  "claim": "c82fdb7ca915740ab117793b30e553a8c6c3dd4c58eb6078bf4256ec420fc360",
+  "after": {
+    "ledger": 6455210,
+    "status": "Claimed",
+    "writerTrustline": true,
+    "balances": {
+      "writer": [
+        1,
+        884
+      ],
+      "buyer": [
+        9,
+        1116
+      ],
+      "escrow": [
+        0,
+        0
+      ]
+    },
+    "ticket": {
+      "expiry": "1798299695",
+      "holder": "GDQFGQ4FLSYL3AF6ZWZ7FB2BJOOJH2DCRS2O7JWC2Z2RZML6V74LLXNB",
+      "id": "1",
+      "premium": "40000000",
+      "qty": "10000000",
+      "reserved_base": "0",
+      "reserved_quote": "0",
+      "status": [
+        "Claimed"
+      ],
+      "strike": "1200000000",
+      "writer": "GB6U55XTT3HNVV75USH35UJX2IY72HLG5GQDXO2J555WDAJRB5BIVL5Y"
+    },
+    "issuerFlags": 2,
+    "authorized": {
+      "writer": true,
+      "buyer": true,
+      "escrow": true
+    },
+    "escrowEntry": true,
+    "reserves": [
+      0,
+      0
+    ]
+  },
+  "final": {
+    "ledger": 6455210,
+    "status": "Claimed",
+    "writerTrustline": true,
+    "balances": {
+      "writer": [
+        1,
+        884
+      ],
+      "buyer": [
+        9,
+        1116
+      ],
+      "escrow": [
+        0,
+        0
+      ]
+    },
+    "ticket": {
+      "expiry": "1798299695",
+      "holder": "GDQFGQ4FLSYL3AF6ZWZ7FB2BJOOJH2DCRS2O7JWC2Z2RZML6V74LLXNB",
+      "id": "1",
+      "premium": "40000000",
+      "qty": "10000000",
+      "reserved_base": "0",
+      "reserved_quote": "0",
+      "status": [
+        "Claimed"
+      ],
+      "strike": "1200000000",
+      "writer": "GB6U55XTT3HNVV75USH35UJX2IY72HLG5GQDXO2J555WDAJRB5BIVL5Y"
+    },
+    "issuerFlags": 2,
+    "authorized": {
+      "writer": true,
+      "buyer": true,
+      "escrow": true
+    },
+    "escrowEntry": true,
+    "reserves": [
+      0,
+      0
+    ]
+  }
+}

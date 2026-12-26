@@ -45,14 +45,17 @@ function issuerProof() {
  <p>Signed transactions, unsigned diagnostics and recorded snapshots. Only the signed transactions can be checked here against network history.</p></aside></div></div>`
   );
 }
-function downloadIssuer() {
+function downloadIssuer(series = VELA.issuer) {
   const el = document.createElement("a");
-  el.download = "Vela-issuer-evidence.json";
+  el.download =
+    series === VELA.consent
+      ? "Vela-consent-evidence.json"
+      : "Vela-issuer-evidence.json";
   el.href = URL.createObjectURL(
     new Blob(
       [
         JSON.stringify(
-          { proof: VELA.issuer.ticket, records: VELA.issuer.records },
+          { proof: series.ticket, records: series.records },
           null,
           2,
         ),
@@ -80,7 +83,13 @@ async function matchReceipt(series, h) {
     t = getRecord(series.ticket, h);
   if (!r || r.status === "NOT_FOUND") throw Error("No ledger entry");
   return (
-    r.status === "SUCCESS" &&
+    r.status === (t.outcome || "SUCCESS") &&
+    (r.status !== "FAILED" ||
+      (series === VELA.consent &&
+        h === series.ticket.failed &&
+        series.records.tx[h].diagnostics
+          .slice(0, 5)
+          .every((e, i) => e === r.diagnosticEventsXdr?.[i]))) &&
     r.txHash === h &&
     r.ledger === t.ledger &&
     r.applicationOrder === t.index &&
@@ -103,7 +112,7 @@ async function checkArchive(button, status, checks) {
     }
     status.textContent =
       n === checks.length
-        ? `${n} of ${n} match Stellar RPC. Envelopes, events, results and ledger order agree.`
+        ? `${n} of ${n} match Stellar RPC. ${checks[0][0] === VELA.consent ? "14 successful, 1 failed. Refusal diagnostics match (#12)." : "Envelopes, events, results and ledger order agree."}`
         : "Mismatch in the saved receipts. Verify the archive before relying on it.";
   } catch {
     status.textContent =
@@ -116,7 +125,8 @@ async function checkArchive(button, status, checks) {
 // This input was independently decoded by network/check-issuer.mjs. A live
 // probe must also match both diagnostic events, not just a numeric error.
 async function simulateRepeatClaim(button) {
-  const expected = VELA.issuer.records.simulations.second;
+  const expected = (proofId === 6 ? VELA.consent : VELA.issuer).records
+    .simulations.second;
   const status = document.getElementById("retry-status");
   status.textContent =
     "Simulating the archived unsigned claim on Stellar Testnet…";

@@ -1,5 +1,5 @@
 // Dedicated Stellar Testnet experiment. Fresh random keys never leave memory.
-// The four rejected probes are never signed or submitted.
+// With --consent one signed exercise intentionally fails. All other refusals are unsigned simulations.
 import * as S from "@stellar/stellar-sdk";
 import assert from "node:assert/strict";
 import { readFileSync, writeFileSync, mkdirSync } from "node:fs";
@@ -22,13 +22,24 @@ import {
   unpackIssuer,
   deliveryHash,
 } from "./issuer-state.mjs";
-if (process.argv.length !== 3 || process.argv[2] !== "--testnet")
+const gated = process.argv[2] === "--consent";
+if (
+  process.argv.length !== (gated ? 4 : 3) ||
+  process.argv.at(-1) !== "--testnet"
+)
   throw Error(
     "Run with --testnet only. This submits public Testnet transactions.",
   );
-const prefix = "issuer";
-const wasm = readFileSync("evidence/safe.wasm");
-assert.equal(digest(wasm), deliveryHash);
+const prefix = gated ? "consent" : "issuer";
+const wasm = readFileSync(
+  gated ? "evidence/consent.wasm" : "evidence/safe.wasm",
+);
+assert.equal(
+  digest(wasm),
+  gated
+    ? "fcdbd494c987ecf0b32422b5e5ec7d0a43d455d8291bc0d2d766fe27f15106ef"
+    : deliveryHash,
+);
 const [issuer, writer, buyer] = Array.from({ length: 3 }, () =>
   S.Keypair.random(),
 );
@@ -58,7 +69,7 @@ const save = () => {
   writeFileSync(dir + "/" + prefix + ".json", serialize(proof));
 };
 
-async function submit(label, signer, ops, others = []) {
+async function prepare(signer, ops, others = []) {
   const account = await rpc.getAccount(key(signer));
   let builder = new S.TransactionBuilder(account, {
     fee: "1000",
@@ -69,6 +80,12 @@ async function submit(label, signer, ops, others = []) {
   if (tx.operations[0].type === "invokeHostFunction")
     tx = await rpc.prepareTransaction(tx);
   tx.sign(signer, ...others);
+  return tx;
+}
+async function submit(label, signer, ops, others = []) {
+  return commit(label, signer, await prepare(signer, ops, others));
+}
+async function commit(label, signer, tx, outcome = "SUCCESS") {
   const hash = Buffer.from(tx.hash()).toString("hex");
   let sent;
   for (let tries = 0; tries < 4; tries++) {
@@ -97,11 +114,17 @@ async function submit(label, signer, ops, others = []) {
     await delay(i === 0 ? 1350 : 1000);
     const res = await rpc.getTransaction(hash).catch(() => null);
     if (!res || res.status === "NOT_FOUND") continue;
-    assert.equal(res.status, "SUCCESS", label + " unsuccessful: " + hash);
+    assert.equal(res.status, outcome, label + " unexpected result: " + hash);
     records.tx[hash] = archive(res);
+    if (outcome === "FAILED") {
+      records.tx[hash].diagnostics = (res.diagnosticEventsXdr ?? []).map((ev) =>
+        ev.toXDR("base64"),
+      );
+    }
     const { events, transfers, result, ret } = parse(records.tx[hash]);
     proof.transactions.push({
       label,
+      ...(gated ? { outcome } : {}),
       hash,
       ledger: res.ledger,
       index: res.applicationOrder,
@@ -230,7 +253,8 @@ async function main() {
   await initialize();
   const c = new S.Contract(proof.contract);
   const id = int(proof.id);
-  const expiry = Number((await rpc.getLatestLedger()).closeTime) + 90;
+  const expiry =
+    Number((await rpc.getLatestLedger()).closeTime) + (gated ? 120 : 90);
   proof.expiry = expiry;
   const exercise = () => c.call("exercise_safe", id, addr(proof.buyer));
   const claim = () => c.call("claim_writer", id);
@@ -248,6 +272,14 @@ async function main() {
       int(expiry),
     ),
   );
+  const decide = async (field, label, allowed) =>
+    send(
+      field,
+      label,
+      issuer,
+      c.call("decide", id, addr(proof.buyer), S.xdr.ScVal.scvBool(allowed)),
+    );
+  if (gated) await decide("approve", "Approve ticket", true);
   await send(
     "buy",
     "Buy put",
@@ -255,18 +287,49 @@ async function main() {
     c.call("buy", id, addr(proof.buyer), amount(4)),
   );
   await inspect("before");
-  await authorize("Buyer", false);
-  await inspect("buyerRevoked");
-  await simulate("buyer", exercise(), "buyerRevoked", "buyerBlocked");
-  await authorize("Buyer", true);
-  await inspect("buyerRestored");
-  await authorize("Contract", false);
-  await inspect("contractRevoked");
-  await simulate("contract", exercise(), "contractRevoked", "contractBlocked");
-  await authorize("Contract", true);
-  await inspect("contractRestored");
+  if (!gated) {
+    await authorize("Buyer", false);
+    await inspect("buyerRevoked");
+    await simulate("buyer", exercise(), "buyerRevoked", "buyerBlocked");
+    await authorize("Buyer", true);
+    await inspect("buyerRestored");
+    await authorize("Contract", false);
+    await inspect("contractRevoked");
+    await simulate(
+      "contract",
+      exercise(),
+      "contractRevoked",
+      "contractBlocked",
+    );
+    await authorize("Contract", true);
+    await inspect("contractRestored");
+  }
   await authorize("Writer", false);
   await inspect("writerRevoked");
+  if (gated) {
+    // Establish a real approval race. Sign a valid exercise while consent
+    // is active. The admin changes only the decision before submission.
+    const queued = await prepare(buyer, [exercise()]);
+    proof.preparedHash = Buffer.from(queued.hash()).toString("hex");
+    console.log("Prepared", proof.preparedHash);
+    await decide("withdraw", "Withdraw consent", false);
+    await inspect("stopped");
+    await simulate("policy", exercise(), "stopped", "refused");
+    assert.equal(
+      proof.simulations.policy.error,
+      "HostError: Error(Contract, #12)",
+    );
+    proof.failed = (
+      await commit("Exercise denied", buyer, queued, "FAILED")
+    ).hash;
+    await inspect("afterFailure");
+    assert.deepEqual(proof.afterFailure.balances, proof.before.balances);
+    assert.deepEqual(proof.afterFailure.ticket, proof.before.ticket);
+    assert.deepEqual(proof.afterFailure.reserves, [0, 120]);
+    await decide("reapprove", "Reapprove custody", true);
+    await inspect("permitted");
+    assert.equal(proof.permitted.authorized.writer, false);
+  }
   await send("safeExercise", "Reserve delivery", buyer, exercise());
   await inspect("safePaid");
   assert.deepEqual(proof.safePaid.balances, {
@@ -305,7 +368,10 @@ async function main() {
   records.history = await collectHeaders(proof);
   save();
   console.log(
-    "Complete. Verify with node network/check-issuer.mjs --online --dir=" + dir,
+    "Complete. Verify with node network/check-issuer.mjs " +
+      (gated ? "--consent " : "") +
+      "--online --dir=" +
+      dir,
   );
 }
 main().catch((e) => {

@@ -22,6 +22,7 @@ for (const days of [1, 7, 30])
       const pending = r.steps.at(-2),
         done = r.steps.at(-1);
       assert.ok(done.afterExpiry);
+      assert.deepEqual(r.withdrawn, r.steps[2]);
       assert.deepEqual(pending.vault, { base: qty, vusd: 0 });
       assert.deepEqual(pending.delta.buyer, {
         base: -qty,

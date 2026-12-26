@@ -1,7 +1,8 @@
 // The interactive demo and the independently signed network runs use
 // separate data sources. Only archived Testnet operations have explorer links.
 const proofTabs = [
-  ["Issuer controls", 5],
+  ["Trade consent", 6],
+  ["Transfer controls", 5],
   ["Direct vs. reserved", 4],
   ["Put exercised", 2],
   ["Call exercised", 1],
@@ -44,6 +45,8 @@ async function deliveryPath(q) {
     result.strike !== q.totalStrike ||
     result.qty !== q.qty ||
     result.days !== q.days ||
+    JSON.stringify(result.withdrawn) !== JSON.stringify(result.steps[2]) ||
+    !result.withdrawn ||
     !result.repeatClaimRejected ||
     !result.repeatExerciseRejected ||
     !result.issuerChecks?.holderBlocked ||
@@ -66,11 +69,15 @@ async function claimPosition() {
 }
 function deliveryDetail(p) {
   const { q, step } = p;
-  if (step.status === "Sold")
+  if (step.status === "Sold") {
     return `<h3>${prettyState(q)}</h3>
- <p>The writer has locked the full strike. In this trial, the issuer has suspended the writer’s ability to receive VSTK. Your account and the contract are eligible.</p>
- <div class="ctas">${bt("act-exercise", "Exercise put " + icon("arrow-right"), "primary")}${bt("act-expire", "Let it expire", "outline")}</div>
- <a href="#proof" data-proof="5" class="out">Check issuer permissions on Testnet ${icon("arrow-up-right")}</a>`;
+    <div class="approval-box ${p.denied ? "paused" : ""}"><div>
+    <b>${p.denied ? "Sale blocked · consent withdrawn" : "Trade approved · writer cannot receive VSTK"}</b>
+    <p>${p.denied ? `Exercise failed. You still own the lot. All ${q.totalStrike} VUSD remain locked. The premium is at risk if consent never returns.` : "The issuer permits this sale to the vault. The writer must wait for permission to collect the token."}</p></div>
+    ${bt(p.denied ? "approve-consent" : "withdraw-consent", p.denied ? "Reapprove trade" : "Withdraw consent", "outline")}</div>
+    <div class="ctas">${bt("act-exercise", "Exercise put " + icon("arrow-right"), "primary", p.denied ? "disabled" : "")}${bt("act-expire", "Let it expire", "outline")}</div>
+    <p class="fine">Simulated issuer decisions · <a href="#proof/consent" class="out">Check the signed Testnet refusal ${icon("arrow-up-right")}</a></p>`;
+  }
   const held = step.status === "DeliveryPending",
     expired = step.status === "Expired";
   const text = held
@@ -79,7 +86,7 @@ function deliveryDetail(p) {
       ? "The buyer loses only the premium. The writer recovered the entire strike."
       : "The issuer restored the writer’s permission after expiry. The writer received the token once. A second claim failed and the buyer’s payment stayed unchanged.";
   return `<div class="completion">${icon("circle-check")}<div><h3>${held ? "Holder paid · token reserved" : expired ? "Collateral returned" : "Writer received " + q.qty + " VSTK"}</h3><p>${text}</p></div></div>
- <div class="ctas">${held ? bt("claim", "Restore & deliver after expiry " + icon("arrow-right"), "primary") : ""}<a href="#proof" class="${held ? "outline" : "primary"}" data-proof="5">${expired ? "See a separate exercised put" : "Compare Testnet receipts"} ${icon("arrow-up-right")}</a></div>
+ <div class="ctas">${held ? bt("claim", "Restore & deliver after expiry " + icon("arrow-right"), "primary") : ""}<a href="#proof" class="${held ? "outline" : "primary"}" data-proof="6">${expired ? "See a separate exercised put" : "Compare Testnet receipts"} ${icon("arrow-up-right")}</a></div>
  ${held ? '<p class="fine">This local trial advances a virtual clock. Only the issuer can restore access. Testnet receipts come from a separate run.</p>' : ""}`;
 }
 const publicTx = (h) => "https://stellar.expert/explorer/testnet/tx/" + h;

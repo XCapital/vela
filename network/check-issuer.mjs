@@ -2,11 +2,12 @@
 // checks their existence with Stellar Testnet and checks the current state.
 import * as S from "@stellar/stellar-sdk";
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import {
   rpc,
   passphrase,
   int,
+  addr,
   unit,
   native,
   digest,
@@ -16,11 +17,15 @@ import {
 } from "./stellar.integration.mjs";
 import { collectIssuer, unpackIssuer, deliveryHash } from "./issuer-state.mjs";
 
+import { verifyConsent, compareMeta, consentHash } from "./consent-audit.mjs";
+
+const consent = process.argv.includes("--consent");
+const prefix = consent ? "consent" : "issuer";
 const online = process.argv.includes("--online");
 const dir =
   process.argv.find((s) => s.startsWith("--dir="))?.slice(6) || "evidence";
-const p = JSON.parse(readFileSync(dir + "/issuer.json"));
-const rawFile = JSON.parse(readFileSync(dir + "/issuer-archive.json"));
+const p = JSON.parse(readFileSync(dir + "/" + prefix + ".json"));
+const rawFile = JSON.parse(readFileSync(dir + "/" + prefix + "-archive.json"));
 const records = rawFile.tx;
 assert.deepEqual(
   p.transactions.map((x) => x.label),
@@ -31,12 +36,20 @@ assert.deepEqual(
     "Upload WASM",
     "Deploy Vela",
     "Write put",
+    ...(consent ? ["Approve ticket"] : []),
     "Buy put",
-    "Revoke buyer VSTK",
-    "Restore buyer VSTK",
-    "Revoke contract VSTK",
-    "Restore contract VSTK",
+    ...(consent
+      ? []
+      : [
+          "Revoke buyer VSTK",
+          "Restore buyer VSTK",
+          "Revoke contract VSTK",
+          "Restore contract VSTK",
+        ]),
     "Revoke writer VSTK",
+    ...(consent
+      ? ["Withdraw consent", "Exercise denied", "Reapprove custody"]
+      : []),
     "Reserve delivery",
     "Restore writer VSTK",
     "Deliver to writer",
@@ -46,13 +59,21 @@ const { writer, buyer, contract } = p;
 const issuer = p.base.issuer;
 const receive = (x) => S.Address.fromScAddress(x).toString();
 
-assert.equal(p.wasm, deliveryHash);
+assert.equal(p.wasm, consent ? consentHash : deliveryHash);
 assert.equal(p.network, "Stellar Testnet");
-assert.equal(digest(readFileSync("evidence/safe.wasm")), p.wasm);
+assert.equal(
+  digest(
+    readFileSync(consent ? "evidence/consent.wasm" : "evidence/safe.wasm"),
+  ),
+  p.wasm,
+);
+if (consent && dir !== "evidence" && existsSync(dir + "/consent.wasm"))
+  assert.equal(digest(readFileSync(dir + "/consent.wasm")), p.wasm);
 assert.equal(p.quote.issuer, issuer);
 assert.equal(new Set([issuer, writer, buyer]).size, 3);
 assert.deepEqual([p.base.code, p.quote.code], ["VSTK", "VUSD"]);
 assert.equal(p.id, 1);
+assert.ok(Number.isSafeInteger(p.expiry));
 assert.equal(p.transactions.length, 15);
 assert.equal(Object.keys(records).length, p.transactions.length);
 assert.equal(
@@ -105,11 +126,18 @@ const sequences = new Map();
 let previous;
 for (const row of p.transactions) {
   const { hash } = row;
+  const failed = consent && row.label === "Exercise denied";
+  const expected = failed ? "FAILED" : "SUCCESS";
+  if (consent) assert.equal(row.outcome, expected);
   const raw = records[hash];
   assert.ok(raw, "Missing XDR for " + hash);
   const parsed = parse(raw);
   const { results, time } = history.get(row.ledger);
   assert.equal(time, row.createdAt);
+  assert.ok(
+    Number.isInteger(row.index) && row.index > 0 && row.index <= results.length,
+    "Invalid ledger index for " + hash,
+  );
   const inclusion = results[row.index - 1];
   assert.equal(hex(inclusion.transactionHash), hash);
   assert.equal(xdr(inclusion.result), raw.result);
@@ -117,8 +145,8 @@ for (const row of p.transactions) {
     const live = await rpc.getTransaction(hash);
     assert.equal(
       live.status,
-      "SUCCESS",
-      hash + " missing or unsuccessful. RPC history can expire.",
+      expected,
+      hash + " missing or unexpected status. RPC history can expire.",
     );
     assert.equal(live.txHash, hash);
     assert.equal(Number(live.createdAt), row.createdAt);
@@ -134,14 +162,22 @@ for (const row of p.transactions) {
     const changes = (obj) =>
       obj.meta.operations.map((op) => op.changes.map(xdr).sort());
     assert.deepEqual(changes(liveParsed), changes(parsed));
+    if (consent)
+      compareMeta(
+        parsed.meta,
+        liveParsed.meta,
+        failed ? live.diagnosticEventsXdr : null,
+      );
   }
-  assert.ok(row.ledger > 0 && Number.isInteger(row.index));
+  assert.ok(row.ledger > 0);
   if (previous) assert.ok(previous.ledger < row.ledger);
   previous = row;
   const { tx, result, events, transfers, meta } = parsed;
   assert.equal(Buffer.from(tx.hash()).toString("hex"), hash);
   assert.equal(tx.source, row.source);
+  assert.ok(row.createdAt >= Number(tx.timeBounds.minTime));
   assert.ok(row.createdAt <= Number(tx.timeBounds.maxTime));
+  assert.equal(tx.toXDR(), raw.envelope);
   const required = new Set([
     tx.source,
     ...tx.operations.map((op) => op.source).filter(Boolean),
@@ -153,15 +189,26 @@ for (const row of p.transactions) {
   for (const key of required) {
     const signer = S.Keypair.fromPublicKey(key);
     assert.ok(
-      tx.signatures.some((s) => signer.verify(tx.hash(), s.signature.value)),
+      tx.signatures.some(
+        (s) =>
+          Buffer.from(s.hint.value).equals(signer.signatureHint()) &&
+          signer.verify(tx.hash(), s.signature.value),
+      ),
       "Missing signature for " + key,
     );
   }
-  assert.equal(result.result.type, "txSuccess");
+  assert.equal(result.result.type, failed ? "txFailed" : "txSuccess");
   assert.equal(String(result.feeCharged), row.feeStroops);
   assert.equal(result.result.results.length, tx.operations.length);
-  assert.equal(meta.operations.length, tx.operations.length);
-  if (tx.operations[0].type === "invokeHostFunction") {
+  assert.equal(meta.operations.length, failed ? 0 : tx.operations.length);
+  if (failed) {
+    assert.equal(
+      result.result.results[0].tr.invokeHostFunctionResult.type,
+      "invokeHostFunctionTrapped",
+    );
+    assert.equal(meta.sorobanMeta.returnValue, null);
+    assert.deepEqual(meta.diagnosticEvents.map(xdr), raw.diagnostics);
+  } else if (tx.operations[0].type === "invokeHostFunction") {
     assert.ok(meta.sorobanMeta);
     assert.equal(tx.operations[0].source, undefined);
     // Bind the decoded return value and ordered contract events to this result.
@@ -208,6 +255,7 @@ for (const [i, asset] of [
   [1, base],
   [2, quote],
 ]) {
+  exactOps(setup[i].tx, [O.createStellarAssetContract({ asset })]);
   assert.equal(setup[i].tx.operations.length, 1);
   assert.equal(setup[i].ret, asset.contractId(passphrase));
   const create = setup[i].tx.operations[0].func.value;
@@ -217,12 +265,28 @@ for (const [i, asset] of [
   );
   assert.equal(create.executable.type, "contractExecutableStellarAsset");
 }
+assert.equal(
+  setup[3].tx.operations[0].func.type,
+  "hostFunctionTypeUploadContractWasm",
+);
+assert.deepEqual(setup[3].tx.operations[0].auth, []);
 assert.equal(digest(setup[3].tx.operations[0].func.value), p.wasm);
 assert.equal(Buffer.from(setup[3].ret).toString("hex"), p.wasm);
 const deployment = txs.get(p.deployment);
 assert.equal(deployment, setup[4]);
 assert.equal(deployment.ret, contract);
-const create = deployment.tx.operations[0].func.value;
+const deployOp = deployment.tx.operations[0];
+const create = deployOp.func.value;
+assert.equal(deployOp.func.type, "hostFunctionTypeCreateContractV2");
+assert.equal(deployOp.auth.length, 1);
+const [deployAuth] = deployOp.auth;
+assert.equal(deployAuth.credentials.type, "sorobanCredentialsSourceAccount");
+assert.equal(
+  deployAuth.rootInvocation.function.type,
+  "sorobanAuthorizedFunctionTypeCreateContractV2HostFn",
+);
+assert.equal(xdr(deployAuth.rootInvocation.function.value), xdr(create));
+assert.deepEqual(deployAuth.rootInvocation.subInvocations, []);
 // Re-derive the deployment address from the signed salt, deployer and network.
 const preimage = S.xdr.HashIdPreimage.envelopeTypeContractId(
   new S.xdr.HashIdPreimageContractId({
@@ -236,10 +300,10 @@ assert.equal(
   Buffer.from(create.executable.value.value).toString("hex"),
   p.wasm,
 );
-assert.deepEqual(create.constructorArgs.map(native), [
-  p.base.contract,
-  p.quote.contract,
-]);
+assert.deepEqual(
+  create.constructorArgs.map(xdr),
+  [addr(p.base.contract), addr(p.quote.contract)].map(xdr),
+);
 
 const strike = 120n * unit,
   premium = 4n * unit,
@@ -267,10 +331,21 @@ function details(status) {
 }
 function call(tx, name, args, destination = contract) {
   assert.equal(tx.operations.length, 1);
-  const fn = tx.operations[0].func.value;
+  const op = tx.operations[0];
+  assert.equal(op.source, undefined);
+  assert.equal(op.func.type, "hostFunctionTypeInvokeContract");
+  const fn = op.func.value;
   assert.equal(receive(fn.contractAddress), destination);
   assert.equal(String(fn.functionName), name);
   assert.deepEqual(fn.args.map(native), args);
+  // Check XDR types too. A native bigint alone cannot distinguish u64 and i128.
+  const typed = (v, i) => {
+    if (typeof v === "string") return addr(v);
+    if (typeof v === "boolean") return S.xdr.ScVal.scvBool(v);
+    const u64 = name === "write" ? i === 1 || i === 5 : i === 0;
+    return u64 ? int(v) : S.nativeToScVal(v, { type: "i128" });
+  };
+  assert.deepEqual(fn.args.map(xdr), args.map(typed).map(xdr));
   if (!tx.signatures.length) return;
   const auth = tx.operations[0].auth;
   if (name === "claim_writer") {
@@ -281,6 +356,7 @@ function call(tx, name, args, destination = contract) {
   assert.equal(auth.length, 1);
   assert.equal(auth[0].credentials.type, "sorobanCredentialsSourceAccount");
   const root = auth[0].rootInvocation;
+  assert.equal(root.function.type, "sorobanAuthorizedFunctionTypeContractFn");
   assert.equal(xdr(root.function.value), xdr(fn));
   const expected = {
     write: [p.quote.contract, writer, contract, strike],
@@ -294,7 +370,12 @@ function call(tx, name, args, destination = contract) {
   }
   assert.equal(root.subInvocations.length, 1);
   const sub = root.subInvocations[0];
+  assert.equal(sub.function.type, "sorobanAuthorizedFunctionTypeContractFn");
   const move = sub.function.value;
+  assert.deepEqual(
+    move.args.map((v) => v.type),
+    ["scvAddress", "scvAddress", "scvI128"],
+  );
   assert.equal(sub.subInvocations.length, 0);
   assert.equal(String(move.functionName), "transfer");
   assert.deepEqual(
@@ -330,6 +411,7 @@ check(
   "Open",
   [transfer(p.quote, writer, contract, strike)],
 );
+if (consent) assert.equal(p.transactions[n++].hash, p.approve);
 check("buy", "buy", buyer, [id, buyer, premium], "Sold", [
   transfer(p.quote, buyer, writer, premium),
 ]);
@@ -374,7 +456,8 @@ function snapshot(stage, status, balances, disabled = null, field = null) {
   });
   assert.equal(
     item.escrowEntry,
-    raw.ledger >= txs.get(p.revokeContract).row.ledger,
+    raw.ledger >=
+      txs.get(consent ? p.safeExercise : p.revokeContract).row.ledger,
   );
   assert.ok(history.has(raw.ledger));
   if (prior) assert.ok(raw.ledger >= prior.ledger);
@@ -385,7 +468,7 @@ function snapshot(stage, status, balances, disabled = null, field = null) {
     // Compare each changed trustline, ticket, custody entry and aggregate
     // reserve directly to its pre/post image in this transaction's metadata.
     // The issuer's fee and sequence number are outside the operation.
-    const changes = meta.operations[0].changes;
+    const changes = meta.operations[0]?.changes ?? [];
     const matches = (value, kind) =>
       changes.some((c) => c.type === kind && xdr(c.value.data) === value);
     for (const [i, value] of raw.values.entries()) {
@@ -446,11 +529,17 @@ let lastSimulationDeadline = 0;
 function blocked(field, stage) {
   const sim = rawFile.simulations[field];
   const unsigned = S.TransactionBuilder.fromXDR(sim.envelope, passphrase);
-  const exercise = field === "buyer" || field === "contract";
+  const policy = field === "policy";
+  const exercise = policy || field === "buyer" || field === "contract";
   const repeat = field === "second";
   const method = exercise ? "exercise_safe" : "claim_writer";
   const args = exercise ? [id, buyer] : [id];
   assert.equal(unsigned.source, buyer);
+  assert.equal(unsigned.toXDR(), sim.envelope);
+  assert.equal(unsigned.fee, "1000");
+  assert.equal(unsigned.memo.type, "none");
+  assert.equal(unsigned.toEnvelope().value.tx.ext.type, "v0");
+  assert.equal(unsigned.timeBounds.minTime, "0");
   const lastBuyerTx = txs.get(
     exercise ? p.buy : repeat ? p.claim : p.safeExercise,
   ).tx;
@@ -471,15 +560,18 @@ function blocked(field, stage) {
   });
   assert.equal(
     sim.error,
-    "HostError: Error(Contract, #" + (repeat ? 10 : 11) + ")",
+    "HostError: Error(Contract, #" + (policy ? 12 : repeat ? 10 : 11) + ")",
   );
   assert.ok(sim.ledger >= prior.ledger && sim.ledger <= p[stage].ledger);
   const { time } = history.get(sim.ledger);
   assert.ok(time <= deadline);
-  if (exercise) assert.ok(time < p.expiry);
+  if (exercise || (consent && !repeat)) assert.ok(time < p.expiry);
   if (repeat) assert.ok(time > p.expiry);
   const diagnostics = sim.events.map((value) => {
-    const ev = S.xdr.DiagnosticEvent.fromXDR(value, "base64").event;
+    const event = S.xdr.DiagnosticEvent.fromXDR(value, "base64");
+    assert.equal(event.inSuccessfulContractCall, false);
+    const ev = event.event;
+    assert.equal(ev.type.name, "diagnostic");
     return {
       origin:
         ev.contractId && S.Address.contract(ev.contractId.value).toString(),
@@ -487,6 +579,23 @@ function blocked(field, stage) {
       data: native(ev.body.v0.data),
     };
   });
+  if (consent) {
+    const code = policy ? 12 : repeat ? 10 : 11;
+    const types = repeat
+      ? ["fn_call", "error"]
+      : policy
+        ? ["fn_call", "error", "error", "log"]
+        : ["fn_call", "fn_call", "error", "error", "error", "log"];
+    assert.deepEqual(
+      diagnostics.map((d) => d.topics[0]),
+      types,
+    );
+    assert.equal(diagnostics[0].origin, null);
+    for (const d of diagnostics.slice(1)) {
+      if (d.topics[0] === "error")
+        assert.deepEqual(d.topics[1], { type: "contract", code });
+    }
+  }
   const calls = diagnostics
     .filter((e) => e.topics[0] === "fn_call")
     .map((e) => [
@@ -495,7 +604,7 @@ function blocked(field, stage) {
       e.data,
     ]);
   const expected = [[contract, method, exercise ? args : id]];
-  if (!repeat)
+  if (!repeat && !policy)
     expected.push([
       p.base.contract,
       "transfer",
@@ -508,26 +617,40 @@ function blocked(field, stage) {
       (e) =>
         e.topics[0] === "error" &&
         e.topics[1].type === "contract" &&
-        (repeat
-          ? e.origin === contract && e.topics[1].code === 10
+        (repeat || policy
+          ? e.origin === contract && e.topics[1].code === (policy ? 12 : 10)
           : e.origin === p.base.contract &&
             e.topics[1].code === 11 &&
             e.data === "balance is deauthorized"),
     ),
   );
-  if (exercise)
+  if (policy) snapshot(stage, "Sold", sold, "writer");
+  else if (exercise)
     snapshot(stage, "Sold", sold, field === "buyer" ? "buyer" : "escrow");
   else if (repeat) snapshot(stage, "Claimed", claimed);
   else snapshot(stage, "DeliveryPending", paid, "writer");
 }
 snapshot("before", "Sold", sold, null, "buy");
-authorization("revokeBuyer", buyer, false, "buyerRevoked", "buyer");
-blocked("buyer", "buyerBlocked");
-authorization("restoreBuyer", buyer, true, "buyerRestored", null);
-authorization("revokeContract", contract, false, "contractRevoked", "escrow");
-blocked("contract", "contractBlocked");
-authorization("restoreContract", contract, true, "contractRestored", null);
+if (!consent) {
+  authorization("revokeBuyer", buyer, false, "buyerRevoked", "buyer");
+  blocked("buyer", "buyerBlocked");
+  authorization("restoreBuyer", buyer, true, "buyerRestored", null);
+  authorization("revokeContract", contract, false, "contractRevoked", "escrow");
+  blocked("contract", "contractBlocked");
+  authorization("restoreContract", contract, true, "contractRestored", null);
+}
 authorization("revokeWriter", writer, false, "writerRevoked", "writer");
+if (consent) {
+  verifyConsent(p, rawFile, txs, history);
+  assert.equal(p.transactions[n++].hash, p.withdraw);
+  snapshot("stopped", "Sold", sold, "writer", "withdraw");
+  blocked("policy", "refused");
+  assert.equal(p.transactions[n++].hash, p.failed);
+  call(txs.get(p.failed).tx, "exercise_safe", [id, buyer]);
+  snapshot("afterFailure", "Sold", sold, "writer", "failed");
+  assert.equal(p.transactions[n++].hash, p.reapprove);
+  snapshot("permitted", "Sold", sold, "writer", "reapprove");
+}
 check("safeExercise", "exercise_safe", buyer, [id, buyer], "DeliveryPending", [
   transfer(p.base, buyer, contract, unit),
   transfer(p.quote, contract, buyer, strike),
@@ -545,8 +668,9 @@ snapshot("after", "Claimed", claimed, null, "claim");
 blocked("second", "final");
 assert.equal(n, p.transactions.length);
 assert.equal(Object.keys(snapshots).length, numSnapshots);
-assert.equal(Object.keys(rawFile.simulations).length, 4);
-assert.equal(Object.keys(p.simulations).length, 4);
+const numSimulations = consent ? 3 : 4;
+assert.equal(Object.keys(rawFile.simulations).length, numSimulations);
+assert.equal(Object.keys(p.simulations).length, numSimulations);
 if (online) {
   const { ledger, ...current } = json(unpackIssuer(p, await collectIssuer(p)));
   const { ledger: then, ...expected } = p.final;
@@ -563,24 +687,62 @@ if (online) {
       .build();
     return rpc.simulateTransaction(tx);
   };
+  if (consent) {
+    for (const [name, args, expected] of [
+      ["consent", [int(id)], { admin: issuer, buyer, allowed: true }],
+      ["read", [int(id)], { id, status: ["Claimed"], ...details("Claimed") }],
+    ]) {
+      const response = await query(c.call(name, ...args));
+      assert.deepEqual(native(response.result.retval), expected);
+    }
+    const admin = await query(new S.Contract(p.base.contract).call("admin"));
+    assert.equal(native(admin.result.retval), issuer);
+  }
   const reserves = await query(c.call("reserves"));
   assert.deepEqual(native(reserves.result.retval), { base: 0n, quote: 0n });
   const second = await query(c.call("claim_writer", int(id)));
   assert.equal(second.error, p.simulations.second.error);
+  if (consent)
+    assert.deepEqual(second.events.map(xdr), rawFile.simulations.second.events);
 }
 console.log(
-  "Issuer experiment verified.",
+  consent ? "Consent experiment verified." : "Issuer experiment verified.",
   n,
   online ? "Testnet transactions" : "archived transactions",
   "and",
   history.size,
   "linked ledger headers.",
   numSnapshots,
-  "snapshots and 4 unsigned preflights.",
+  "snapshots and",
+  numSimulations,
+  "unsigned preflights.",
 );
-console.log(
-  "Buyer and contract restrictions blocked exercise in simulation. Writer restriction delayed only delivery.",
-);
+if (consent) {
+  console.log("Contract", contract, "ticket", p.id, "WASM", p.wasm);
+  console.log(
+    "14 SUCCESS, 1 FAILED. Exercise denied by Vela #12 in ledger",
+    txs.get(p.failed).row.ledger,
+    p.failed,
+  );
+  console.log(
+    "The denial charged",
+    txs.get(p.failed).row.feeStroops,
+    "stroops. The ticket and asset balances stayed unchanged.",
+  );
+  console.log(
+    "Exercise after reapproval",
+    p.safeExercise,
+    "succeeded while the writer was still blocked.",
+  );
+  console.log(
+    "Delivery after expiry",
+    p.claim,
+    "and duplicate claim rejected in simulation.",
+  );
+} else
+  console.log(
+    "Buyer and contract restrictions blocked exercise in simulation. Writer restriction delayed only delivery.",
+  );
 console.log(
   "The holder received 120 VUSD. The writer received 1 VSTK after expiry. Final reserves are zero.",
 );

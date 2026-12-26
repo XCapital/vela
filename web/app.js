@@ -21,7 +21,7 @@ let page = "trade",
   seq = 0,
   positions = [],
   focusId = null,
-  proofId = 5,
+  proofId = 6,
   busy = false,
   pending,
   noticeTimer,
@@ -104,8 +104,8 @@ function market() {
  <div class="intro"><div class="eyebrow"><span class="code">VSTK <span>/</span> VUSD</span> <span class="sep"></span> Test assets only</div>
  <h1>${writer ? (put ? "Write a cash-secured put" : "Write a covered call") : put ? "Lock in your exit price" : "Fix your purchase price"}<span>.</span></h1>
  <p>${summary}</p>
- ${!writer && put ? '<p class="why">If only the writer loses permission to receive VSTK, the authorized vault can still pay you.</p>' : ""}
- <div class="inline">${bt("story", icon("play") + " Weekend scenario", "ghost")}<a class="bare" href="#proof/issuer" data-proof="5">Check issuer controls on Testnet ${icon("arrow-up-right")}</a></div>
+ ${!writer && put ? '<p class="why">With issuer consent, the vault can pay you even if the writer can’t receive VSTK yet.</p>' : ""}
+ <div class="inline">${bt("story", icon("play") + " Weekend scenario", "ghost")}<a class="bare" href="#proof/consent" data-proof="6">Verify the sale on Testnet ${icon("arrow-up-right")}</a></div>
  </div></div></section>
  <div class="wrap desk">
  <div class="col">
@@ -113,7 +113,7 @@ function market() {
  <div class="row tabs"><div class="inline">${bt("payoff", "Payoff at expiry", scenarioTab === "payoff" ? "sel" : "")}${bt("book", "Quotes", scenarioTab === "book" ? "sel" : "")}</div>${statusDot()}</div>
  <div id="scenario">${scenarioTab === "payoff" ? chartPanel(q, writer) : book(q)}</div>
  </section>
- <section class="stripe">${icon("shield-check")}<div><strong>${writer ? "Risk for the writer" : put ? "What if the writer can’t receive the token?" : "Full collateral before you pay"}</strong><p>${writer ? (put ? "You could have to buy the token above market value." : "You could have to sell the token below market value.") : put ? `The writer locks ${backing(q)}. If only their account is restricted, you can still sell to the eligible contract.` : `The writer locks ${backing(q)}. Exercise requires no external price.`}</p></div>${bt("explain", icon("chevron-right"), "icon", 'aria-label="How collateral works"')}</section>
+ <section class="stripe">${icon("shield-check")}<div><strong>${writer ? "Risk for the writer" : put ? "What if the writer can’t receive the token?" : "Full collateral before you pay"}</strong><p>${writer ? (put ? "You could have to buy the token above market value." : "You could have to sell the token below market value.") : put ? `The writer locks ${backing(q)}. With consent, you sell to the vault. Revoking the trade stops the sale and keeps the funds locked until approval or expiry.` : `The writer locks ${backing(q)}. Exercise requires no external price.`}</p></div>${bt("explain", icon("chevron-right"), "icon", 'aria-label="How collateral works"')}</section>
  </div>
  <section class="panel ticket"><div class="row"><h2>${writer ? "Write an option" : "Option ticket"}</h2><span class="mode">${icon("layers")} ${via}</span></div>
  <div class="seg sides">${["put", "call"].map((s) => bt(s, icon(s === "put" ? "arrow-down-left" : "arrow-up-right") + capital(s), s === q.side ? "checked" : "", "aria-pressed=" + (s === q.side))).join("")}</div>
@@ -266,7 +266,7 @@ function review(
     writer ? "Review your offer" : "Review your " + q.side,
     `<div class="exline">${title(q)}</div>
  <p>${writer ? "Direct swap. Both sides need eligible accounts and trustlines. An issuer clawback can leave other tickets underfunded on this route." : "You can " + prettyState(q).replace(/^[A-Z]/, (x) => x.toLowerCase()) + " any time before expiry. The premium is paid once."}</p>
- ${pending.protected ? `<div class="seg paths">${bt("delayed", "Reserved delivery", "checked", 'aria-pressed="true"')}${bt("instant", "Direct swap", "", "aria-pressed=false")}</div><p class="fine" id="choice">Get paid at exercise. The contract holds the token for the writer to collect later, even after expiry.</p>` : ""}
+ ${pending.protected ? `<div class="seg paths">${bt("delayed", "Reserved delivery", "checked", 'aria-pressed="true"')}${bt("instant", "Direct swap", "", "aria-pressed=false")}</div><p class="fine" id="choice">The issuer must approve this trade at purchase and exercise. If approval lapses, you can lose the premium. The vault holds the token until the writer can collect.</p>` : ""}
  <div class="lines">${tag("Term", timeText(q.days))}${tag("Writer locks", backing(q))}${tag("Total strike", unit(q.totalStrike))}
  ${tag("Premium", unit(q.premium))}${tag("Holder delivers to exercise", isPut(q) ? q.qty + " VSTK" : q.totalStrike + " VUSD")}</div>
  <div class="note">${writer ? "If the option is exercised, you must honor the agreed price even if the market moves against you." : "The option can expire worthless. You risk the premium plus fees. The token must be transferable and the issuer must permit the trade."}</div>
@@ -326,7 +326,7 @@ function displayPositions() {
   const delta = step.delta.buyer;
   return `<div class="position-layout"><div class="list"><div class="row"><b>This session</b><span>${positions.length}</span></div>${positions.map((a) => bt("pos-" + a.id, `<span class="row"><b>${capital(a.q.side)} · ${a.q.strike} VUSD</b><span>#${a.id}</span></span><span class="row"><span>${a.q.qty} VSTK / ${timeText(a.q.days)}</span><strong>${stageName(a.step.status)}</strong></span>`, "entry " + (a === p ? "highlight" : ""))).join("")}<a href="#trade" class="bare">${icon("plus")} New position</a></div>
  <section class="panel detail">
- <div class="row"><h2>${title(q)}</h2><span class="stamp">${stageName(step.status)}</span></div>
+ <div class="row"><h2>${title(q)}</h2><span class="stamp">${p.denied && sold ? "Consent withdrawn" : stageName(step.status)}</span></div>
  <p class="caption">${via} · ${timeText(q.days)} · ${p.protected ? "Reserved delivery" : "Direct swap"} · Separate test balances</p>
  ${closed ? "" : `<div class="recovery ${outage ? "paused" : ""}"><div><b>${outage ? "Simulated feed paused" : "Simulated price feed"}</b><p>${outage ? "No fresh prices. The contract still uses the original strike." : "Pause the feed to test whether an existing position can settle."}</p></div>${bt("outage", outage ? "Restore feed" : "Pause feed", "outline")}</div>`}
  <div class="metrics">${metric("Escrow", step.vault.base ? unit(step.vault.base, "VSTK") : unit(step.vault.vusd))}${metric("Buyer change", sign(delta.base) + " <em>VSTK</em>")}${metric("Buyer change", sign(delta.vusd) + " <em>VUSD</em>")}</div>
@@ -418,6 +418,13 @@ function askEnd(mode) {
 async function finish(mode) {
   const p = current();
   if (!p || !["Sold", "Open"].includes(p.step.status)) return;
+  if (
+    p.protected &&
+    (p.step.status !== "Sold" ||
+      !["exercise", "expire"].includes(mode) ||
+      (p.denied && mode === "exercise"))
+  )
+    return;
   const d = p.protected ? await deliveryPath(p.q) : null;
   const full = d
     ? mode === "expire"
@@ -436,6 +443,7 @@ function head(kicker, heading, lead) {
   return `<section class="night"><div class="wrap mid"><div class="eyebrow">${kicker}</div><h1>${heading.endsWith("?") ? heading.slice(0, -1) + "<span>?</span>" : heading + "<span>.</span>"}</h1><p>${lead}</p></div></section>`;
 }
 function evidence() {
+  if (proofId === 6) return consentProof();
   if (proofId === 5) return issuerProof();
   if (proofId === 4) return comparison();
   const row = proof.positions.find((p) => p.id === proofId);
@@ -538,7 +546,7 @@ async function verify(button) {
 function story() {
   modal(
     "A weekend price drop",
-    `<p>Your desk holds 1 VSTK over the weekend to keep the upside. On Friday it trades at 120 VUSD. By Sunday it falls to 96.</p>
+    `<p>Your desk needs 110 VUSD by Monday. You want to keep the upside on one token. On Friday it trades at 120. By Sunday it falls to 96.</p>
  <div class="lines">${tag("Sell at the scenario price", unit(96))}${tag("Exercise the put", unit(120))}${tag("Premium paid", unit(4))}${tag("Net sale proceeds", unit(116))}</div>
  <div class="note">That’s 20 more than selling on Sunday, but 4 less than selling on Friday. If the price rises to 144, you can sell at market and net 140. Fees excluded.</div>
  <p>The writer wants to buy at an effective 116. They lock 120 and collect 4. At 96, they pay 20 more than a market buyer.</p>
@@ -562,7 +570,7 @@ function guide() {
  <section class="panel detail"><h2>What happens if prices disappear?</h2><p>In this demo, the app pauses new quotes if the simulated feed goes offline. Existing contracts keep the original exchange amounts. A buyer can still exercise with a valid signature and sufficient funds before expiry. The Soroban contract makes both transfers in one transaction.</p>
  <details><summary>What is real?</summary><p>In Trade, Write and Positions, synthetic prices and simulated accounts let you explore the contract on a virtual clock. This version uses ${packed ? "recorded local WASM results" : "a local Soroban test host"}. Testnet proof contains separate signed network transactions with two issued test assets, plus a read-only RPC check.</p></details>
  <details><summary>What can go wrong?</summary><p>A buyer can lose the entire premium. A writer may have to buy above market or sell below it. An expired option cannot be exercised. A blocked asset, insufficient spendable balance or missing trustline can prevent delivery. A failed transfer rolls back the swap. There is no automatic exercise. With reserved delivery, a missing writer trustline delays the writer’s collection. The holder must still be able to send VSTK and receive VUSD.</p></details>
- <details><summary>Which tokens are eligible?</summary><p>The trial uses a fictional, transferable token. A real issuer would need to permit the trade and contract custody. The holder must be able to send the token and receive the strike. A restricted writer must wait for the issuer to restore access. There is no automatic fund redemption.</p></details>
+ <details><summary>Which tokens are eligible?</summary><p>The trial uses a fictional, transferable token. Reserved delivery requires current trade consent at purchase and exercise. If consent stays withdrawn, the premium is lost at expiry. Direct swaps are a separate technical control. A real issuer would need to permit the trade and contract custody. The holder must be able to send the token and receive the strike. A restricted writer must wait for the issuer to restore access. There is no automatic fund redemption.</p></details>
  <details><summary>Design credit</summary><p>Vela is an independent Stellar implementation of fully funded delivery options inspired by ${link("https://hackathons.solana.com/hackathons/stocklana/projects/a3436f56-dc4f-4454-9405-533b48823a52", "Roster Finance at Stocklana")}. Vela uses one fictional equity market, a full lot per position and two Stellar Asset Contracts.</p></details></section></div>`
   );
 }
@@ -582,7 +590,9 @@ function render() {
           "</div>"
         : page === "proof"
           ? evidence()
-          : guide();
+          : page === "history"
+            ? historyPage()
+            : guide();
   for (const anchor of document.querySelectorAll("a[data-proof]"))
     anchor.href = proofHash(Number(anchor.dataset.proof));
   if ($("#spot")) {
@@ -632,19 +642,29 @@ function render() {
       go("trade");
     };
 }
-const proofRoutes = ["", "call", "put", "expiry", "comparison", "issuer"];
+const proofRoutes = [
+  "",
+  "call",
+  "put",
+  "expiry",
+  "comparison",
+  "issuer",
+  "consent",
+];
 const proofHash = (id) => "#proof/" + proofRoutes[id];
 function route() {
   clearTimeout(noticeTimer);
   $("#toast").hidden = true;
   if (dialog.open) dialog.close();
   const [name, experiment] = location.hash.slice(1).split("/");
-  page = ["guide", "positions", "proof", "trade", "write"].includes(name)
+  page = ["guide", "positions", "proof", "trade", "write", "history"].includes(
+    name,
+  )
     ? name
     : "trade";
   if (page === "proof") {
     const selected = proofRoutes.indexOf(experiment);
-    proofId = selected > 0 ? selected : 5;
+    proofId = selected > 0 ? selected : 6;
   }
   render();
   window.scrollTo(0, 0);
@@ -670,7 +690,7 @@ document.addEventListener("click", (e) => {
   if (a === "close") return dialog.close();
   if (a === "story") return story();
   if (a === "explain") {
-    location.hash = proofHash(isPut(ticket) ? 5 : 1);
+    location.hash = proofHash(isPut(ticket) ? 6 : 1);
     return;
   }
   if (["preset", "cap"].includes(a)) {
@@ -718,8 +738,41 @@ document.addEventListener("click", (e) => {
       b.setAttribute("aria-pressed", b === target);
     });
     $("#choice").textContent = pending.protected
-      ? "Get paid at exercise. The contract holds the token for the writer to collect later, even after expiry."
+      ? "The issuer must approve this trade at purchase and exercise. If approval lapses, you can lose the premium. The vault holds the token until the writer can collect."
       : "Both parties must be eligible immediately. This route supports transfer and buyback but lacks reserve checks across positions after clawback.";
+    return;
+  }
+  if (a === "withdraw-consent" || a === "approve-consent") {
+    const p = current();
+    if (!p?.protected || p.step.status !== "Sold") return;
+    return withBusy(target, async () => {
+      const run = await deliveryPath(p.q);
+      if (p.step.status !== "Sold") return;
+      p.denied = a === "withdraw-consent";
+      p.step = p.denied ? run.withdrawn : run.steps[2];
+      if (page === "positions") render();
+    });
+  }
+  if (a === "check-consent")
+    return checkArchive(
+      target,
+      $("#issuer-status"),
+      VELA.consent.ticket.transactions.map((t) => [VELA.consent, t.hash]),
+    );
+  if (a === "save-consent") return downloadIssuer(VELA.consent);
+  if (a === "market-check") return verifyMarket(target);
+  if (a.startsWith("premium-")) {
+    samplePremium = Number(a.slice(8));
+    refresh(a);
+    return;
+  }
+  if (a.startsWith("week-")) {
+    const w = VelaWeekly.analyze(VELA.weekly, samplePremium).weeks[
+      Number(a.slice(5))
+    ];
+    for (const b of document.querySelectorAll(".weekmark"))
+      b.setAttribute("aria-pressed", b === target);
+    $("#week-read").innerHTML = weekDetail(w);
     return;
   }
   if (a === "claim") return withBusy(target, claimPosition);

@@ -1,7 +1,7 @@
 //! Run the deployed WASM with simulated signers and a revocable Stellar asset.
 //! Distinguish revoked authorizations from a missing classic trustline.
 use delivery_tests::{
-    delivery::{Error, Status},
+    controlled::{Client, Error, Status, WASM},
     Host, ID, NOW, UNIT,
 };
 use serde_json::{json, Value};
@@ -10,7 +10,7 @@ use soroban_sdk::testutils::Ledger;
 fn step(h: &Host, action: &str, expiry: u64) -> Value {
     let mut out =
         json!({"action":action,"afterExpiry":h.e.ledger().timestamp()>=expiry,"delta":{}});
-    let c = h.client();
+    let c = Client::new(&h.e, &h.vault);
     if action == "start" {
         out["status"] = json!("Empty");
         out["holder"] = Value::Null;
@@ -47,8 +47,8 @@ fn step(h: &Host, action: &str, expiry: u64) -> Value {
 }
 
 fn run(qty: i128, strike: i128, premium: i128, days: u64) -> Value {
-    let h = Host::new(qty, strike, premium);
-    let c = h.client();
+    let h = Host::with_wasm(qty, strike, premium, WASM);
+    let c = Client::new(&h.e, &h.vault);
     let expiry = NOW + days * 86_400;
     let mut steps = vec![step(&h, "start", expiry)];
     c.write(
@@ -60,6 +60,7 @@ fn run(qty: i128, strike: i128, premium: i128, days: u64) -> Value {
         &expiry,
     );
     steps.push(step(&h, "write", expiry));
+    c.decide(&ID, &h.buyer, &true);
     c.buy(&ID, &h.buyer, &(premium * UNIT));
     steps.push(step(&h, "buy", expiry));
     // Everyone is authorized at purchase. Change one permission at a time.
@@ -72,6 +73,15 @@ fn run(qty: i128, strike: i128, premium: i128, days: u64) -> Value {
         issuer.set_authorized(address, &true);
     }
     issuer.set_authorized(&h.writer, &false);
+    // With only receipt suspended, revoke consent for this exact ticket.
+    // The failed exchange leaves the holder's inventory and cash reserve intact.
+    c.decide(&ID, &h.buyer, &false);
+    assert!(!c.consent(&ID).unwrap().allowed);
+    assert!(c.try_exercise_safe(&ID, &h.buyer).is_err());
+    let refused = step(&h, "buy", expiry);
+    assert_eq!(refused, unchanged);
+    c.decide(&ID, &h.buyer, &true);
+    assert!(c.consent(&ID).unwrap().allowed);
     // The full lot stays exercisable up to, but excluding, the deadline.
     h.e.ledger().set_timestamp(expiry - 1);
     c.exercise_safe(&ID, &h.buyer);
@@ -96,8 +106,8 @@ fn run(qty: i128, strike: i128, premium: i128, days: u64) -> Value {
 
     // Independent control with the same terms, no exercise and a permissionless
     // release. This branch cannot rewrite the already-exercised position.
-    let alternate = Host::new(qty, strike, premium);
-    let control = alternate.client();
+    let alternate = Host::with_wasm(qty, strike, premium, WASM);
+    let control = Client::new(&alternate.e, &alternate.vault);
     control.write(
         &alternate.writer,
         &ID,
@@ -106,6 +116,7 @@ fn run(qty: i128, strike: i128, premium: i128, days: u64) -> Value {
         &(premium * UNIT),
         &expiry,
     );
+    control.decide(&ID, &alternate.buyer, &true);
     control.buy(&ID, &alternate.buyer, &(premium * UNIT));
     alternate.e.ledger().set_timestamp(expiry + 1);
     control.set_auths(&[]).reclaim(&ID);
@@ -113,7 +124,7 @@ fn run(qty: i128, strike: i128, premium: i128, days: u64) -> Value {
     let lapsed = step(&alternate, "reclaim", expiry);
     json!({"lapsed":lapsed,"side":"put","qty":qty,"strike":strike,"premium":premium,"days":days,"mode":"delivery","steps":steps,
     "repeatExerciseRejected":repeat_exercise_rejected,"repeatClaimRejected":repeat_claim_rejected,
-    "issuerChecks":{"holderBlocked":true,"escrowBlocked":true,"writerBlockedAfterExpiry":true,
+    "withdrawn":refused,"issuerChecks":{"holderBlocked":true,"escrowBlocked":true,"writerBlockedAfterExpiry":true,
        "exerciseSecondsBeforeExpiry":1, "refundRejected":true, "restored":true}})
 }
 

@@ -259,6 +259,8 @@ impl VelaDelivery {
         if t.premium > max_premium {
             return Err(Error::MaxPremium);
         }
+        #[cfg(feature = "consent")]
+        check_consent(&e, &t, &buyer);
         // A deficit at purchase time must not charge the buyer a premium.
         change_reserve(&e, false, 0)?;
         send(&e, &pair(&e).quote, &buyer, &t.writer, t.premium);
@@ -280,6 +282,8 @@ impl VelaDelivery {
             return Err(Error::WrongParty);
         }
         live(&e, &t)?;
+        #[cfg(feature = "consent")]
+        check_consent(&e, &t, &holder);
         let p = pair(&e);
         let vault = e.current_contract_address();
         send(&e, &p.base, &holder, &vault, t.qty);
@@ -337,3 +341,6 @@ impl VelaDelivery {
         refund(&e, t, Status::Expired)
     }
 }
+
+#[cfg(feature = "consent")]
+include!("consent.rs");

@@ -42,6 +42,11 @@ export function render(replay) {
   };
   const archive = {
     issuer,
+    consent: {
+      ticket: JSON.parse(read("evidence/consent.json")),
+      records: JSON.parse(read("evidence/consent-archive.json")),
+    },
+    weekly: JSON.parse(read("evidence/weekly.json")),
     direct: readSeries("trustline"),
     delivery: readSeries("safe"),
     paths: replay ? as64("evidence/delivery.json.gz") : null,
@@ -76,6 +81,10 @@ export function render(replay) {
         read("web/delivery.js") +
         "\n" +
         read("web/issuer.js") +
+        "\n" +
+        read("web/weekly.js") +
+        "\n" +
+        read("web/trial.js") +
         "\nroute();document.fonts.ready.then(plot);",
     )
     .replace(

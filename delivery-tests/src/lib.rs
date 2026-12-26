@@ -24,6 +24,9 @@ pub struct Host {
 
 impl Host {
     pub fn new(qty: i128, strike: i128, premium: i128) -> Self {
+        Self::with_wasm(qty, strike, premium, delivery::WASM)
+    }
+    pub fn with_wasm(qty: i128, strike: i128, premium: i128, wasm: &[u8]) -> Self {
         let mut e = Env::default();
         e.set_config(EnvTestConfig {
             capture_snapshot_at_drop: false,
@@ -43,7 +46,7 @@ impl Host {
         let quote = asset();
         let writer = Address::generate(&e);
         let buyer = Address::generate(&e);
-        let vault = e.register(delivery::WASM, (&base, &quote));
+        let vault = e.register(wasm, (&base, &quote));
         let initial_base = 10.max(qty);
         let initial_quote = 2000.max(strike + premium);
         let host = Self {
@@ -89,3 +92,9 @@ impl Host {
 
 #[cfg(test)]
 mod tests;
+
+pub mod controlled {
+    soroban_sdk::contractimport!(file = "../target/consent/vela_delivery.wasm");
+}
+#[cfg(test)]
+mod consent;
