@@ -209,3 +209,66 @@ fn bad_quotes_never_lock_or_charge() {
     );
     h.conserved();
 }
+
+#[test]
+fn permissions_change_after_sale_but_only_the_writer_can_collect() {
+    let h = sold();
+    let c = h.client();
+    let issuer = h.issuer(&h.base);
+    for a in [&h.buyer, &h.vault] {
+        issuer.set_authorized(a, &false);
+        assert!(c.try_exercise_safe(&ID, &h.buyer).is_err());
+        assert_eq!(c.read(&ID).status, Status::Sold);
+        assert_eq!(c.reserves().quote, STRIKE);
+        assert_eq!(h.balance(&h.base, &h.buyer), 10 * UNIT);
+        assert_eq!(h.balance(&h.quote, &h.buyer), 2000 * UNIT - PREMIUM);
+        h.conserved();
+        issuer.set_authorized(a, &true);
+    }
+    issuer.set_authorized(&h.writer, &false);
+    h.e.ledger().set_timestamp(END - 1);
+    c.exercise_safe(&ID, &h.buyer);
+    assert_eq!(
+        h.balance(&h.quote, &h.buyer),
+        2000 * UNIT - PREMIUM + STRIKE
+    );
+    for t in [END - 1, END, END + 86400] {
+        h.e.ledger().set_timestamp(t);
+        assert!(c.try_claim_writer(&ID).is_err());
+        assert_eq!(c.try_reclaim(&ID), Err(Ok(Error::NotOpen)));
+        assert_eq!(c.read(&ID).status, Status::DeliveryPending);
+        assert_eq!((c.reserves().base, c.reserves().quote), (UNIT, 0));
+        h.conserved();
+    }
+    issuer.set_authorized(&h.writer, &true);
+    c.set_auths(&[]).claim_writer(&ID);
+    assert_eq!(h.balance(&h.base, &h.writer), 11 * UNIT);
+    assert_eq!(h.balance(&h.quote, &h.buyer), 2116 * UNIT);
+    assert_eq!(c.try_claim_writer(&ID), Err(Ok(Error::NoPendingDelivery)));
+    h.conserved();
+}
+
+#[test]
+fn short_quote_reserve_stops_premium_and_exercise_until_repaired() {
+    let h = open();
+    let c = h.client();
+    let issuer = h.issuer(&h.quote);
+    issuer.clawback(&h.vault, &UNIT);
+    assert_eq!(
+        c.try_buy(&ID, &h.buyer, &PREMIUM),
+        Err(Ok(Error::ReserveDeficit))
+    );
+    assert_eq!(h.balance(&h.quote, &h.buyer), 2000 * UNIT);
+    issuer.mint(&h.vault, &UNIT);
+    c.buy(&ID, &h.buyer, &PREMIUM);
+    issuer.clawback(&h.vault, &UNIT);
+    assert!(c.try_exercise_safe(&ID, &h.buyer).is_err());
+    assert_eq!(h.balance(&h.base, &h.buyer), 10 * UNIT);
+    assert_eq!(h.balance(&h.base, &h.vault), 0);
+    assert_eq!(c.reserves().quote, STRIKE);
+    assert_eq!(c.read(&ID).status, Status::Sold);
+    issuer.mint(&h.vault, &UNIT);
+    c.exercise_safe(&ID, &h.buyer);
+    c.claim_writer(&ID);
+    h.conserved();
+}

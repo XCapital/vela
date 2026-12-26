@@ -1,6 +1,5 @@
-//! Run the safe delivery lifecycle on the release WASM, with simulated signers.
-//! This deterministic path does not induce a missing trustline. Separate host
-//! tests exercise blocked recipients and the Testnet run supplies network data.
+//! Run the deployed WASM with simulated signers and a revocable Stellar asset.
+//! Distinguish revoked authorizations from a missing classic trustline.
 use delivery_tests::{
     delivery::{Error, Status},
     Host, ID, NOW, UNIT,
@@ -63,6 +62,18 @@ fn run(qty: i128, strike: i128, premium: i128, days: u64) -> Value {
     steps.push(step(&h, "write", expiry));
     c.buy(&ID, &h.buyer, &(premium * UNIT));
     steps.push(step(&h, "buy", expiry));
+    // Everyone is authorized at purchase. Change one permission at a time.
+    let issuer = h.issuer(&h.base);
+    let unchanged = step(&h, "buy", expiry);
+    for address in [&h.buyer, &h.vault] {
+        issuer.set_authorized(address, &false);
+        assert!(c.try_exercise_safe(&ID, &h.buyer).is_err());
+        assert_eq!(step(&h, "buy", expiry), unchanged);
+        issuer.set_authorized(address, &true);
+    }
+    issuer.set_authorized(&h.writer, &false);
+    // The full lot stays exercisable up to, but excluding, the deadline.
+    h.e.ledger().set_timestamp(expiry - 1);
     c.exercise_safe(&ID, &h.buyer);
     let initial = step(&h, "exercise_safe", expiry);
     let repeat_exercise_rejected = c.try_exercise_safe(&ID, &h.buyer) == Err(Ok(Error::NotSold));
@@ -70,6 +81,11 @@ fn run(qty: i128, strike: i128, premium: i128, days: u64) -> Value {
     assert_eq!(step(&h, "exercise_safe", expiry), initial);
     steps.push(initial);
     h.e.ledger().set_timestamp(expiry + 1);
+    let unpaid = step(&h, "exercise_safe", expiry);
+    assert!(c.try_claim_writer(&ID).is_err());
+    assert_eq!(c.try_reclaim(&ID), Err(Ok(Error::NotOpen)));
+    assert_eq!(step(&h, "exercise_safe", expiry), unpaid);
+    issuer.set_authorized(&h.writer, &true);
     c.set_auths(&[]).claim_writer(&ID);
     let final_state = step(&h, "claim_writer", expiry);
     let repeat_claim_rejected = c.try_claim_writer(&ID) == Err(Ok(Error::NoPendingDelivery));
@@ -96,7 +112,9 @@ fn run(qty: i128, strike: i128, premium: i128, days: u64) -> Value {
     assert_eq!(control.read(&ID).status, Status::Expired);
     let lapsed = step(&alternate, "reclaim", expiry);
     json!({"lapsed":lapsed,"side":"put","qty":qty,"strike":strike,"premium":premium,"days":days,"mode":"delivery","steps":steps,
-    "repeatExerciseRejected":repeat_exercise_rejected,"repeatClaimRejected":repeat_claim_rejected})
+    "repeatExerciseRejected":repeat_exercise_rejected,"repeatClaimRejected":repeat_claim_rejected,
+    "issuerChecks":{"holderBlocked":true,"escrowBlocked":true,"writerBlockedAfterExpiry":true,
+       "exerciseSecondsBeforeExpiry":1, "refundRejected":true, "restored":true}})
 }
 
 fn parse(args: &[String]) -> Option<Value> {

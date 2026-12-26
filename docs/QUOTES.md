@@ -1,21 +1,39 @@
 # Quote model and entry checks
 
-Vela uses a synthetic market for a single demo stock token, VSTK. All prices and premiums use a test asset called VUSD. The example uses a fixed reference of 120 VUSD per VSTK. There is no live price feed, executable dealer inventory, or real stock claim. The writer names in the quote model represent simulated offers.
+Vela simulates prices for VSTK in whole units of VUSD. Both assets are test tokens. Three synthetic readings and three simulated writers make each result reproducible. All three readings come from the same local code. They provide no independent market data, authenticated oracle, executable inventory or claim on a stock.
 
 ## Reproduce the ticket
 
-Run `node --test spec/quotes.test.mjs` with Node.js. The tests cover all 300 supported combinations of side, term, strike and quantity.
+Run `node --test spec/quotes.test.mjs` with Node.js. The tests compare the default prices with all 300 stored tickets in `evidence/lab.json.gz` and all 150 reserved-delivery puts in `evidence/delivery.json.gz`.
 
 The static page and local app both use `web/quotes.js`. For example, from a browser console in the app, run the following.
 
 ```js
-const q = VelaQuotes.quote({ side: "put", days: 7, strike: 120, qty: 1 });
-VelaQuotes.confirm(q);
+const now = Date.now()
+const feeds = VelaQuotes.demoFeeds(now)
+const order = { side: "put", days: 7, strike: 120, qty: 1 }
+const q = VelaQuotes.quote(order, { now, feeds })
+console.table(q.guard.feeds)
+VelaQuotes.confirm(q, { now: now + 1000, feeds })
 ```
 
 With those inputs, the three writers ask 4, 5 and 6 VUSD. The cheapest eligible writer quotes 4. A put holder who exercises delivers one VSTK and receives 120 VUSD. After the premium the proceeds are 116 VUSD, before network fees. For the corresponding call, exercise costs 120 VUSD and the total cost including the premium is 124 VUSD.
 
 The break-even value describes the option by itself relative to trading the underlying at the same time. It excludes network fees, the holder's original cost basis and changes in the price of any assets held after exercise.
+
+## How the price check works
+
+`demoFeeds(now)` returns a new array of `{ source, price, observedAt }` records each time. The only permitted IDs are `Demo A`, `Demo B` and `Demo C`. The fixture sets their prices to 119, 120 and 121 VUSD per VSTK respectively, all observed at `now`. The median is 120 VUSD. Timestamps use Unix milliseconds.
+
+1. Validate every record. An unknown ID or malformed record raises `InvalidFeed`. Each ID can appear only once, even if a duplicate is stale. A repeated ID raises `DuplicateFeed`. Prices must be positive safe integers or the check raises `InvalidSpot`. Times must be nonnegative safe integers, with room for the expiry calculation. A future reading or invalid time raises `InvalidTime`.
+2. Discard readings aged 120 seconds or more. At least two distinct fresh readings must remain. An empty array simulates a pause and raises `FeedQuorum`, as does a single fresh reading.
+3. Reject the entire quote if the highest and lowest fresh prices differ by more than 2 VUSD (`FeedDisagreement`). Every fresh price must also be within 5% of the fixed 120 VUSD reference, from 114 through 126 inclusive (`ReferenceDeviation`). A single fresh outlier can stop entry.
+4. Take the middle price of three. For two readings, use their midpoint rounded to the nearest whole VUSD, rounding halves up. The frozen `q.guard` records the synthetic flag, accepted readings, count, quorum, spread, maximum spread, reference, median and oldest contributing timestamp. The model uses that median as `q.spot`.
+5. Set `q.validUntil` to 120 seconds after the oldest contributing reading. Confirmation runs the checks again. It can shorten the original window and can never extend it. At the deadline the quote raises `QuoteExpired`, even if new readings are available.
+
+To try a paused market with the example above, run `VelaQuotes.confirm(q, { now, feeds: [] })`. To test disagreement, change `feeds[2].price` to 122 and call `VelaQuotes.quote(order, { now, feeds })`. Neither operation changes the saved quote.
+
+Omitting `feeds` generates the default fixture. For pricing tests without an explicit array, `spot` sets all three simulated prices to the same value and `observedAt` supplies their shared timestamp. A stale shared timestamp raises `QuoteExpired`. Combining either override with an array raises `InvalidFeed`. Both `quote` and `confirm` also accept simulated writer `offers`. Custom inputs test the model. The recorded executions and local server use the default price and writers.
 
 ## How the synthetic asks work
 
@@ -29,9 +47,7 @@ These illustrative prices make cash flows reproducible. The model omits volatili
 
 ## Entry and exercise are independent
 
-The model accepts whole positive spot values within 5% of 120. It rejects future timestamps and inputs aged 120 seconds or more. The optional second argument to `quote` and `confirm` accepts a test clock (`now`), observation time (`observedAt`), spot and synthetic offers. Times are Unix milliseconds.
-
-On confirmation, a higher total premium or different writer requires a fresh review. Rechecking cannot extend the original quote window. This browser check provides feedback only. For a real Soroban interaction, read the full immutable ticket and verify its id, assets, writer, quantity, strike, expiry and side before authorizing the purchase. The buyer's on-chain `max_premium` caps the payment. The market model neither writes nor signs transactions.
+Any change in the spot, selected writer or total premium during confirmation raises `QuoteMoved` and requires a fresh review. This includes a lower premium. This browser check provides feedback only. For a real Soroban interaction, read the full immutable ticket and verify its ID, assets, writer, quantity, strike, expiry and side before authorizing the purchase. The buyer's on-chain `max_premium` caps the payment. The market model neither writes nor signs transactions.
 
 The contract locks the delivery leg when the writer posts a ticket. Exercise reads the fixed terms and the ledger time. It does not depend on the quote model. The two-minute quote window only affects entry. A previously purchased ticket retains its own on-chain expiry.
 

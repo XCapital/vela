@@ -35,6 +35,6 @@ cargo test --locked -p delivery-tests
 target/debug/vela-check 1 120 4 7
 ```
 
-The runner takes whole-unit quantity, total strike, total premium and optional duration in days. It executes the release WASM with simulated signers and local Stellar Asset Contracts. It checks both replay attempts, advances the host ledger clock one second past expiry, and verifies the claim. It does not cut a trustline or submit a transaction.
+The runner takes whole-unit quantity, total strike, total premium and optional duration in days. It executes the release WASM with simulated signers and local Stellar Asset Contracts. It checks both replay attempts, advances the host ledger clock one second past expiry, and verifies the claim. It revokes and restores the holder, contract and writer permissions in sequence. It never removes a trustline or submits transactions.
 
 The [tests](../delivery-tests/src/tests.rs) separately cover a classic writer account without a base trustline, issuer restrictions and recovery, failed settlement rollback, multiple writers, replay, authorization and expiry boundaries. The missing-trustline test uses an issuer account for quote funding so that only the underlying trustline is absent. A separate test uses a revocable asset to verify collection after the issuer restores authorization.

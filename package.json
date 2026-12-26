@@ -8,14 +8,15 @@
   },
   "scripts": {
     "build": "stellar contract build --locked --package vela && stellar contract build --locked --package vela-delivery && cargo build --locked -p vela-lab -p delivery-tests",
-    "test": "npm run build && cargo test --locked -p vela-lab -p delivery-tests && node --test spec/*.test.mjs",
+    "test": "npm run build && cargo test --locked -p vela-lab -p delivery-tests && node --test spec/*.test.mjs network/issuer.test.mjs",
     "start": "npm run build && node server.mjs",
     "replay": "node server.mjs --replay",
-    "verify": "node network/verify.mjs && node network/check-trustline.mjs && node network/check-trustline.mjs --safe",
-    "verify:online": "node network/verify.mjs --online && node network/check-trustline.mjs --online && node network/check-trustline.mjs --safe --online",
+    "verify": "node network/verify.mjs && node network/check-trustline.mjs && node network/check-trustline.mjs --safe && node network/check-issuer.mjs",
+    "verify:online": "node network/verify.mjs --online && node network/check-trustline.mjs --online && node network/check-trustline.mjs --safe --online && node network/check-issuer.mjs --online",
     "testnet": "node network/run.mjs",
     "export": "node tools/export.mjs",
-    "archive": "node tools/archive.mjs && node tools/delivery.mjs"
+    "archive": "node tools/archive.mjs && node tools/delivery.mjs",
+    "match": "node tools/match.mjs"
   },
   "dependencies": {
     "@fontsource-variable/inter": "6.0.0",

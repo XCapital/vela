@@ -32,7 +32,6 @@ impl Host {
         e.ledger().set_timestamp(NOW);
         let asset = || {
             let sac = e.register_stellar_asset_contract_v2(Address::generate(&e));
-            #[cfg(test)]
             {
                 use soroban_sdk::testutils::IssuerFlags;
                 sac.issuer().set_flag(IssuerFlags::RevocableFlag);
