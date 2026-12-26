@@ -32,8 +32,8 @@ The writer finished with 10 VSTK and 1,012 VUSD. The buyer held 10 VSTK and 988 
 
 Use Node.js 24 and run `npm ci` in the project root. No wallet or secrets are required.
 
-- `npm run verify` reads the [archived envelopes, results and metadata](../evidence/transactions.json). It verifies signatures, transaction hashes, the deployed address and WASM, event commitments, payment directions, expiry and balance reconciliation. An internally consistent archive alone cannot prove ledger inclusion.
-- `npm run verify:online` fetches all 14 transactions from public Stellar RPC, compares signed envelopes, results, event lists and ledger positions, fetches the deployed WASM, reads each ticket, and checks current balances. It also simulates a second exercise of the closed call. The expected contract error is `NotSold` (#5). This simulation is read-only and adds no transaction.
+- `node network/verify.mjs` reads the [archived envelopes, results and metadata](../evidence/transactions.json). It verifies signatures, transaction hashes, the deployed address and WASM, event commitments, payment directions, expiry and balance reconciliation. An internally consistent archive alone cannot prove ledger inclusion.
+- `node network/verify.mjs --online` fetches all 14 transactions from public Stellar RPC, compares signed envelopes, results, event lists and ledger positions, fetches the deployed WASM, reads each ticket, and checks current balances. It also simulates a second exercise of the closed call. The expected contract error is `NotSold` (#5). This simulation is read-only and adds no transaction.
 - After `npm run build`, compare the rebuilt artifact with `cmp target/wasm32v1-none/release/vela.wasm evidence/vela.wasm` on Linux.
 
 RPC transaction history is finite. Network resets, archived entries or later balance changes can also prevent a live match. A failed live check should be investigated separately from archived evidence. With an environment-configured HTTPS proxy, use Node 24 and `node --use-env-proxy --use-system-ca network/verify.mjs --online`.
