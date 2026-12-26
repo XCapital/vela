@@ -1,0 +1,49 @@
+WEBVTT
+
+00:00:00.000 --> 00:00:05.500
+Friday’s price is 120 VUSD. By Sunday, the token trades at 96.
+
+00:00:05.500 --> 00:00:11.800
+Pay 4 VUSD for the right to sell one token at 120.
+
+00:00:11.800 --> 00:00:19.000
+After the premium, you receive 116 VUSD. That’s 20 more than a sale at 96.
+
+00:00:19.000 --> 00:00:25.200
+You keep the upside without taking a loan or facing a margin call.
+
+00:00:25.200 --> 00:00:31.700
+The writer locks the full 120 VUSD before you pay.
+
+00:00:31.700 --> 00:00:38.000
+Can you still sell if the issuer suspends the writer’s access to VSTK?
+
+00:00:38.000 --> 00:00:43.800
+Pause the simulated feeds. New quotes stop. Your put still works.
+
+00:00:43.800 --> 00:00:50.500
+You deliver 1 VSTK and receive 120 VUSD in one transaction.
+
+00:00:50.500 --> 00:00:57.000
+The contract holds the token for the original writer, even after expiry.
+
+00:00:57.000 --> 00:01:03.000
+The issuer suspended the holder’s permission to send VSTK.
+
+00:01:03.000 --> 00:01:09.800
+Then it restored the holder and suspended the contract. Both simulations stopped.
+
+00:01:09.800 --> 00:01:16.000
+With only the writer restricted, the contract accepted VSTK and paid the holder.
+
+00:01:16.000 --> 00:01:21.800
+The token stayed in reserve until the issuer restored permission after expiry.
+
+00:01:21.800 --> 00:01:28.200
+The buyer triggered delivery to the writer. A second claim failed in simulation.
+
+00:01:28.200 --> 00:01:31.800
+Anyone can check all 15 signed transactions in Testnet proof.
+
+00:01:31.800 --> 00:01:36.000
+The right to sell expires. The obligation to deliver survives.

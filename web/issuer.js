@@ -35,6 +35,8 @@ function issuerProof() {
  ${step("Issuer restores the writer", "Only now can the writer receive VSTK", "restoreWriter")}
  ${step("Writer receives 1 VSTK", claim.createdAt - p.expiry + " seconds after expiry · escrow empty", "claim")}
  <p>The holder relayed the last call. The contract fixed the destination. A second claim failed in simulation.</p>
+ <div class="retry"><div class="row"><b>Try a second claim</b>${bt("retry-claim", "Simulate on Testnet " + icon("repeat-2"), "outline")}</div>
+ <p id="retry-status" role="status">Replay the unsigned claim against current contract state. No signature, fee or transfer.</p></div>
  <details><summary>All 15 signed receipts</summary>${p.transactions.map((t) => tag(t.label, link(publicTx(t.hash), num(t.ledger)))).join("")}</details>
  </section><aside class="panel aside"><h3>What this proves</h3><p>Two independent transfer checks protect the issuer’s permissions. One controls sale into the contract. The other controls release to the writer.</p><p>If eligibility never returns, the writer’s token can remain locked. No one can send it to a different account.</p>
  <p>Prices are examples. The contract never reads the scenario price. Network fees use test XLM.</p>
@@ -106,6 +108,47 @@ async function checkArchive(button, status, checks) {
   } catch {
     status.textContent =
       "Live verification unavailable. Testnet history may expire. Showing archived receipts only.";
+  } finally {
+    button.disabled = false;
+  }
+}
+
+// This input was independently decoded by network/check-issuer.mjs. A live
+// probe must also match both diagnostic events, not just a numeric error.
+async function simulateRepeatClaim(button) {
+  const expected = VELA.issuer.records.simulations.second;
+  const status = document.getElementById("retry-status");
+  status.textContent =
+    "Simulating the archived unsigned claim on Stellar Testnet…";
+  button.disabled = true;
+  try {
+    const response = await fetch("https://soroban-testnet.stellar.org", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        jsonrpc: "2.0",
+        id: 2,
+        method: "simulateTransaction",
+        params: { transaction: expected.envelope },
+      }),
+      signal: AbortSignal.timeout(15000),
+    });
+    if (!response.ok) throw Error();
+    const { result } = await response.json();
+    if (!result || !Number.isInteger(result.latestLedger)) throw Error();
+    const same =
+      result.error === "HostError: Error(Contract, #10)" &&
+      result.error === expected.error &&
+      result.latestLedger >= expected.ledger &&
+      JSON.stringify(result.events) === JSON.stringify(expected.events);
+    status.textContent = same
+      ? "Rejected at ledger " +
+        num(result.latestLedger) +
+        " · NoPendingDelivery (#10). Both diagnostic events match. No transaction submitted."
+      : "The current simulation differs from the recorded refusal. Check the contract state and RPC history.";
+  } catch {
+    status.textContent =
+      "Testnet simulation unavailable. Only the archived refusal is available.";
   } finally {
     button.disabled = false;
   }

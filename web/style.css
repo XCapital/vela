@@ -1378,8 +1378,9 @@ html {
   .sculpt {
     right: -4%;
     width: 42%;
-    background-position: 66% 38%;
-    background-size: auto 49%;
+    background-position: 66% 27%;
+    background-size: auto 44%;
+    mask-image: linear-gradient(to bottom, #000 40%, transparent 57%);
   }
   .intro p {
     max-width: 63%;
@@ -1557,7 +1558,6 @@ html {
     max-width: 100%;
     margin-top: 11px;
     font-size: 13px;
-    background: #020414e6;
     padding-right: 2px;
   }
   .intro .inline {
@@ -1664,4 +1664,19 @@ html {
   .net strong {
     font-size: 18px;
   }
+}
+.retry {
+  border-top: 1px solid var(--line);
+  margin-top: 16px;
+  padding-top: 16px;
+}
+.retry .row {
+  flex-wrap: wrap;
+}
+.retry .outline {
+  padding: 9px 14px;
+}
+.retry #retry-status {
+  font-size: 13px;
+  margin: 9px 0;
 }

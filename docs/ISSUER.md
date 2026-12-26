@@ -67,3 +67,7 @@ node network/check-issuer.mjs --online --dir=runs/issuer-REPLACE_WITH_PRINTED_IS
 ```
 
 **Limits.** The writer may remain unable to receive VSTK indefinitely. Exercise still requires an eligible buyer, an eligible contract and working transfers in both assets. This run isolates VSTK permissions. It does not test VUSD restrictions, clawback, issuer solvency or production readiness.
+
+## Repeat the claim from the browser
+
+Under **Testnet proof → Issuer controls → Try a second claim**, select **Simulate on Testnet**. The browser sends the archived unsigned claim envelope to `simulateTransaction`. This evaluates the call in the current state without a signature, fee or commit. Vela checks the live ledger sequence, error and both diagnostic events against the archive. If RPC behavior changes or the records disappear, the page reports the mismatch or unavailability. This probe cannot establish the earlier blocked scenarios after authorization has been restored.

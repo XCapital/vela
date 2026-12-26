@@ -25,10 +25,16 @@ let page = "trade",
   busy = false,
   pending,
   noticeTimer,
-  job = 0,
   scenarioTab = "payoff";
 let cache;
+// Archived terms remain useful to explore a payoff during an outage. Only
+// a guarded quote with live synthetic inputs can open a fresh demo position.
 const quote = () => VelaQuotes.quote(ticket);
+function entryQuote(order) {
+  return VelaQuotes.quote(order, {
+    feeds: outage ? [] : VelaQuotes.demoFeeds(),
+  });
+}
 const onWriter = () => page === "write";
 const isPut = (q) => q.side === "put";
 const capital = (s) => s[0].toUpperCase() + s.slice(1);
@@ -36,7 +42,6 @@ const title = (q) =>
   capital(q.side) + " · " + q.qty + " VSTK at " + num(q.strike) + " VUSD";
 const backing = (q) => (isPut(q) ? q.totalStrike + " VUSD" : q.qty + " VSTK");
 const timeText = (d) => d + " day" + (d === 1 ? "" : "s");
-const opposite = (q) => (isPut(q) ? "call" : "put");
 const payoff = (q, x) =>
   q.qty * Math.max(0, isPut(q) ? q.strike - x : x - q.strike) - q.premium;
 const unit = (n, name = "VUSD") =>
@@ -91,7 +96,7 @@ function market() {
     put = isPut(q),
     writer = onWriter();
   const summary = writer
-    ? `Lock ${backing(q)} and collect ${q.premium} VUSD when the buyer accepts.`
+    ? `Direct swap. Lock ${backing(q)} and collect ${q.premium} VUSD when the buyer accepts.`
     : put
       ? `Sell ${q.qty} VSTK for ${q.totalStrike} VUSD within ${timeText(q.days)}. Pay ${q.premium} now, net ${q.totalStrike - q.premium} if you exercise.`
       : `Pay ${q.premium} VUSD for the right to buy ${q.qty} VSTK for ${q.totalStrike} VUSD within ${timeText(q.days)}.`;
@@ -99,8 +104,8 @@ function market() {
  <div class="intro"><div class="eyebrow"><span class="code">VSTK <span>/</span> VUSD</span> <span class="sep"></span> Test assets only</div>
  <h1>${writer ? (put ? "Write a cash-secured put" : "Write a covered call") : put ? "Lock in your exit price" : "Fix your purchase price"}<span>.</span></h1>
  <p>${summary}</p>
- ${!writer && put ? '<p class="why">Keep the upside without taking a loan or facing a margin call.</p>' : ""}
- <div class="inline">${bt("story", icon("play") + " Weekend scenario", "ghost")}<a class="bare" href="#proof" data-proof="5">See Testnet proof ${icon("arrow-up-right")}</a></div>
+ ${!writer && put ? '<p class="why">If only the writer loses permission to receive VSTK, the authorized vault can still pay you.</p>' : ""}
+ <div class="inline">${bt("story", icon("play") + " Weekend scenario", "ghost")}<a class="bare" href="#proof/issuer" data-proof="5">Check issuer controls on Testnet ${icon("arrow-up-right")}</a></div>
  </div></div></section>
  <div class="wrap desk">
  <div class="col">
@@ -168,8 +173,7 @@ function plot() {
   const ticks = [pn(60), 0, pn(180)]
     .sort((a, b) => b - a)
     .filter((t, i, u) => !i || yy(t) - yy(u[i - 1]) > 14 || t === 0);
-  const stripe = xx(q.breakEven),
-    path = "M" + points.map(point).join(" L");
+  const stripe = xx(q.breakEven);
   $("#result").className = result < 0 ? "minus" : "plus";
   $("#result").innerHTML = unit(sign(result));
   $("#scenario-price").innerHTML = unit(x);
@@ -247,7 +251,7 @@ async function path(q, mode) {
   return run.steps;
 }
 function review(
-  order = quote(),
+  order = null,
   action = onWriter() ? "write" : "buy",
   id = null,
 ) {
@@ -255,17 +259,17 @@ function review(
     toast("Restore the demo feed before entering a new trade.");
     return;
   }
-  const q = order,
+  const q = entryQuote(order ?? ticket),
     writer = action === "write";
   pending = { q, action, id, protected: isPut(q) && action === "buy" && !id };
   modal(
     writer ? "Review your offer" : "Review your " + q.side,
     `<div class="exline">${title(q)}</div>
- <p>${writer ? "The buyer can exercise against your full collateral until expiry." : "You can " + prettyState(q).toLowerCase() + " any time before expiry. The premium is paid once."}</p>
+ <p>${writer ? "Direct swap. Both sides need eligible accounts and trustlines. An issuer clawback can leave other tickets underfunded on this route." : "You can " + prettyState(q).replace(/^[A-Z]/, (x) => x.toLowerCase()) + " any time before expiry. The premium is paid once."}</p>
  ${pending.protected ? `<div class="seg paths">${bt("delayed", "Reserved delivery", "checked", 'aria-pressed="true"')}${bt("instant", "Direct swap", "", "aria-pressed=false")}</div><p class="fine" id="choice">Get paid at exercise. The contract holds the token for the writer to collect later, even after expiry.</p>` : ""}
  <div class="lines">${tag("Term", timeText(q.days))}${tag("Writer locks", backing(q))}${tag("Total strike", unit(q.totalStrike))}
  ${tag("Premium", unit(q.premium))}${tag("Holder delivers to exercise", isPut(q) ? q.qty + " VSTK" : q.totalStrike + " VUSD")}</div>
- <div class="note">${writer ? "If the option is exercised, you must honor the agreed price even if the market moves against you." : "The option can expire worthless. The holder risks the full premium plus fees. Tokens you already own carry separate risk."}</div>
+ <div class="note">${writer ? "If the option is exercised, you must honor the agreed price even if the market moves against you." : "The option can expire worthless. You risk the premium plus fees. The token must be transferable and the issuer must permit the trade."}</div>
  ${bt("confirm", writer ? "Lock " + backing(q) : "Pay " + q.premium + " VUSD in demo", "primary")}<p class="fine center">${via} · Simulated accounts · No network submission</p>`,
   );
 }
@@ -293,10 +297,15 @@ async function withBusy(button, fn) {
   try {
     await fn();
   } catch (err) {
-    if (err.code === "QuoteExpired" || err.code === "QuoteMoved") {
+    if (
+      ["QuoteExpired", "QuoteMoved", "FeedQuorum", "FeedDisagreement"].includes(
+        err.code,
+      )
+    ) {
       dialog.close();
       toast("Quote expired or moved. Review the current terms again.");
     } else {
+      dialog.close();
       toast("No change made. Could not read the WASM result. Try again.");
       console.error(err);
     }
@@ -346,7 +355,6 @@ function displayPositions() {
  <p class="fine">This isolated lab uses a virtual clock. Each action ${packed ? "shows a precomputed" : "replays a"} Soroban run through the selected step. Reloading clears local positions.</p></section></div>`;
 }
 async function accept() {
-  if (outage) throw Object.assign(Error(), { code: "QuoteExpired" });
   const { q, action, id } = pending;
   VelaQuotes.confirm(q, { feeds: outage ? [] : VelaQuotes.demoFeeds() });
   const protectedPut = pending.protected;
@@ -419,13 +427,13 @@ async function finish(mode) {
   p.steps = full;
   p.step = full.at(-1);
   p.noFeed = outage;
-  proofId = p.protected ? 5 : isPut(p.q) ? 2 : mode === "expire" ? 3 : 1;
+
   dialog.close();
   render();
   scrollTo(0, 0);
 }
 function head(kicker, heading, lead) {
-  return `<section class="night"><div class="wrap mid"><div class="eyebrow">${kicker}</div><h1>${heading}<span>.</span></h1><p>${lead}</p></div></section>`;
+  return `<section class="night"><div class="wrap mid"><div class="eyebrow">${kicker}</div><h1>${heading.endsWith("?") ? heading.slice(0, -1) + "<span>?</span>" : heading + "<span>.</span>"}</h1><p>${lead}</p></div></section>`;
 }
 function evidence() {
   if (proofId === 5) return issuerProof();
@@ -476,7 +484,7 @@ function evidence() {
    )
    .join("")}
  <div class="row verify"><div id="status" role="status">Compare the 3 calls against Stellar RPC. Read only.</div>${bt("verify", "Verify on Stellar " + icon("shield-check"), "primary")}</div></section>
- <aside class="panel aside"><h3>Deployed contract</h3><p>Two Stellar Asset Contracts move VSTK and VUSD. The same Soroban contract handles the call, put and expiry.</p>
+ <aside class="panel aside"><h3>Deployed contract</h3><p>Two Stellar Asset Contracts move test tokens VSTK and VUSD. The same Soroban contract handles the call, put and expiry.</p>
  <div class="hash">${proof.contract}</div>${link(url + "contract/" + proof.contract, "Open contract")}
  <details><summary>Deployment details</summary>${link(url + "tx/" + proof.deployment, "Deployment receipt")}<p>WASM SHA-256</p><div class="hash">${proof.wasm}</div><p>VSTK and VUSD issuer</p><div class="hash">${proof.base.issuer}</div></details>
  <p>The archived run has 5 setup transactions and 9 option calls. It uses two test signers under one script. Public Testnet history can expire.</p>
@@ -530,10 +538,10 @@ async function verify(button) {
 function story() {
   modal(
     "A weekend price drop",
-    `<p>You own 1 VSTK. The reference price is 120 VUSD on Friday. By Sunday it falls to 96. Your put is already funded, even if new quotes stop.</p>
+    `<p>Your desk holds 1 VSTK over the weekend to keep the upside. On Friday it trades at 120 VUSD. By Sunday it falls to 96.</p>
  <div class="lines">${tag("Sell at the scenario price", unit(96))}${tag("Exercise the put", unit(120))}${tag("Premium paid", unit(4))}${tag("Net sale proceeds", unit(116))}</div>
- <div class="note">The put improves the sale by 20 VUSD in this example. If the market rises, you can keep the token and lose the 4 VUSD premium. Network fees are separate.</div>
- <p>The writer locks 120 VUSD and earns 4 for taking the risk. At 96, the writer is 20 VUSD worse off than buying at the market price.</p>
+ <div class="note">That’s 20 more than selling on Sunday, but 4 less than selling on Friday. If the price rises to 144, you can sell at market and net 140. Fees excluded.</div>
+ <p>The writer wants to buy at an effective 116. They lock 120 and collect 4. At 96, they pay 20 more than a market buyer.</p>
  ${bt("preset", "Try the weekend put " + icon("arrow-right"), "primary")}<p class="fine center">Illustrative prices. No real shares or cash.</p>`,
   );
 }
@@ -549,7 +557,7 @@ function guide() {
  <form id="ask"><input id="intent" aria-label="Order request" value="Sell 1 VSTK at 120 in 7 days" maxlength="60" required><button class="primary">Build ticket ${icon("arrow-right")}</button></form>
  <div class="inline">${bt("goal-put", "Sell 1 VSTK at 120 in 7 days", "outline")}${bt("goal-call", "Buy 2 VSTK at 130 in 30 days", "outline")}</div>
  <p role="status" id="ask-info">1–10 tokens. Valid strikes are 100, 110, 120, 130 or 140. Terms are 1, 7 or 30 days.</p></div>
- <div class="lessons"><section><h2>Put · right to sell</h2><p>You own a token. The writer locks the full purchase price. Exercise by sending the token and receiving the agreed amount.</p>${bt("preset", "See a 120 VUSD floor " + icon("arrow-right"), "outline")}</section>
+ <div class="lessons"><section><h2>Put · right to sell</h2><p>You own a token. The writer locks the full purchase price. Exercise by sending the token and receiving the agreed amount.</p>${bt("preset", "120 strike · 116 after premium " + icon("arrow-right"), "outline")}</section>
  <section><h2>Call · right to buy</h2><p>The writer deposits the asset. You pay only the premium up front. Exercising later requires the full strike amount.</p>${bt("cap", "Try a covered call " + icon("arrow-right"), "outline")}</section></div>
  <section class="panel detail"><h2>What happens if prices disappear?</h2><p>In this demo, the app pauses new quotes if the simulated feed goes offline. Existing contracts keep the original exchange amounts. A buyer can still exercise with a valid signature and sufficient funds before expiry. The Soroban contract makes both transfers in one transaction.</p>
  <details><summary>What is real?</summary><p>In Trade, Write and Positions, synthetic prices and simulated accounts let you explore the contract on a virtual clock. This version uses ${packed ? "recorded local WASM results" : "a local Soroban test host"}. Testnet proof contains separate signed network transactions with two issued test assets, plus a read-only RPC check.</p></details>
@@ -575,6 +583,8 @@ function render() {
         : page === "proof"
           ? evidence()
           : guide();
+  for (const anchor of document.querySelectorAll("a[data-proof]"))
+    anchor.href = proofHash(Number(anchor.dataset.proof));
   if ($("#spot")) {
     const range = $("#spot");
     range.oninput = () => {
@@ -622,13 +632,20 @@ function render() {
       go("trade");
     };
 }
+const proofRoutes = ["", "call", "put", "expiry", "comparison", "issuer"];
+const proofHash = (id) => "#proof/" + proofRoutes[id];
 function route() {
+  clearTimeout(noticeTimer);
+  $("#toast").hidden = true;
   if (dialog.open) dialog.close();
-  page = ["guide", "positions", "proof", "trade", "write"].includes(
-    location.hash.slice(1),
-  )
-    ? location.hash.slice(1)
+  const [name, experiment] = location.hash.slice(1).split("/");
+  page = ["guide", "positions", "proof", "trade", "write"].includes(name)
+    ? name
     : "trade";
+  if (page === "proof") {
+    const selected = proofRoutes.indexOf(experiment);
+    proofId = selected > 0 ? selected : 5;
+  }
   render();
   window.scrollTo(0, 0);
 }
@@ -645,16 +662,16 @@ document.addEventListener("click", (e) => {
   if (busy && target.dataset.do !== "resume" && target.dataset.do !== "outage")
     return;
   if (target.dataset.proof) {
-    proofId = Number(target.dataset.proof);
-    if (page === "proof") render();
+    e.preventDefault();
+    location.hash = proofHash(Number(target.dataset.proof));
     return;
   }
   const a = target.dataset.do;
   if (a === "close") return dialog.close();
   if (a === "story") return story();
   if (a === "explain") {
-    proofId = isPut(ticket) ? 5 : 1;
-    return go("proof");
+    location.hash = proofHash(isPut(ticket) ? 5 : 1);
+    return;
   }
   if (["preset", "cap"].includes(a)) {
     dialog.close();
@@ -666,7 +683,21 @@ document.addEventListener("click", (e) => {
     });
     spots[ticket.side] = isPut(ticket) ? 96 : 144;
     scenarioTab = "payoff";
-    outage = false;
+    if (outage) {
+      const showPaused = () => {
+        render();
+        const control = document.querySelector('[data-do="resume"]');
+        control.scrollIntoView({ block: "center" });
+        control.focus({ preventScroll: true });
+        toast("Quotes are paused. Restore the demo feed to enter a new trade.");
+      };
+      if (page === "trade") showPaused();
+      else {
+        window.addEventListener("hashchange", showPaused, { once: true });
+        go("trade");
+      }
+      return;
+    }
     if (page === "trade") {
       render();
       review();
@@ -688,10 +719,11 @@ document.addEventListener("click", (e) => {
     });
     $("#choice").textContent = pending.protected
       ? "Get paid at exercise. The contract holds the token for the writer to collect later, even after expiry."
-      : "Both parties must be able to receive their assets immediately. This path also supports transfer and buyback.";
+      : "Both parties must be eligible immediately. This route supports transfer and buyback but lacks reserve checks across positions after clawback.";
     return;
   }
   if (a === "claim") return withBusy(target, claimPosition);
+  if (a === "retry-claim") return simulateRepeatClaim(target);
   if (a === "check-issuer")
     return checkArchive(
       target,
@@ -701,8 +733,7 @@ document.addEventListener("click", (e) => {
   if (a === "save-issuer") return downloadIssuer();
   if (a === "check-pair") return checkPair(target);
   if (a === "review") return review();
-  if (a === "take")
-    return review(VelaQuotes.quote(current().q), "buy", focusId);
+  if (a === "take") return review(current().q, "buy", focusId);
   if (a === "confirm") return withBusy(target, accept);
   if (a.startsWith("act-")) return askEnd(a.slice(4));
   if (a.startsWith("end-")) return withBusy(target, () => finish(a.slice(4)));
@@ -730,19 +761,15 @@ document.addEventListener("click", (e) => {
   if (a === "book" || a === "payoff") scenarioTab = a;
   if (a === "outage" || a === "resume") {
     outage = a === "resume" ? false : !outage;
-    if (outage) {
-      try {
-        VelaQuotes.quote(ticket, { feeds: [] });
-        throw Error("Empty price quorum accepted");
-      } catch (err) {
-        if (err.code !== "FeedQuorum") throw err;
-      }
-    }
+
     toast(
       outage ? "No fresh prices. New quotes paused." : "Demo prices restored.",
     );
   }
-  if (a.startsWith("proof-")) proofId = +a.slice(6);
+  if (a.startsWith("proof-")) {
+    location.hash = proofHash(Number(a.slice(6)));
+    return;
+  }
   if (a.startsWith("pos-")) focusId = +a.slice(4);
   refresh(a);
 });
