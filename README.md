@@ -1,6 +1,6 @@
 # Vela | Protected Exit
 
-**A desk that owns a transferable token can lock its exit price without borrowing.** On Friday the writer locks 120 VUSD. The desk pays 4 for a seven-day put. If the token drops to 96 on Sunday, an approved sale at 120 leaves **116 after premium, 20 more than selling at 96** before fees.
+**A desk that owns a transferable token can lock its exit price without borrowing.** On Friday the writer locks 120 VUSD. The desk pays 4 for a seven-day put. In a Sunday stress test at 96, an approved sale at 120 leaves **116 after premium, 20 more than selling at 96** before fees.
 
 **Can the issuer stop the sale?** Yes. Stellar Testnet recorded a [failed exercise](https://horizon-testnet.stellar.org/transactions/f566d14f4899784ec85ece2667e833dd77e9ff6088dc1bc39ca17669fdb1b1a0) with all 120 still locked. Ten seconds later, the same contract [paid the holder](https://horizon-testnet.stellar.org/transactions/f257f0ae77b3b3da874f666ce669276dbbb0e279f005a7c7126b20c1741ed60d) with renewed consent while the writer still could not receive the token. Only that writer [received it after expiry](https://horizon-testnet.stellar.org/transactions/c82fdb7ca915740ab117793b30e553a8c6c3dd4c58eb6078bf4256ec420fc360).
 
@@ -25,6 +25,8 @@ Open the [trade](http://127.0.0.1:3000/) or [Testnet proof](http://127.0.0.1:300
 3. Choose **Reapprove trade → Exercise put → Confirm exercise**. The fixed strike works with the demo feed paused. The holder delivers 1 VSTK to the approved vault for 120 VUSD. Select **Restore & deliver after expiry**. Only the original writer receives the reserved token.
 4. Open **Testnet proof → Trade consent → Verify 15 transactions**. Under **Can the writer collect twice?** select **Simulate on Testnet**. Expect `NoPendingDelivery (#10)` from the current state. The browser compares receipts. The command-line verifier below also checks deployed code, balances, authorization and reserves.
 
+**Try the writer’s side.** Choose **Write → Review collateral**. The writer locks the entire strike before collecting a premium. Cancel the open offer to get 120 back or choose **Continue as buyer**. The same ticket keeps its settlement method. Open **Execution log** after withdrawal, reapproval and delivery to see each decision and the balances after each step. The [video](docs/Vela-demo.mp4) takes this route at 0:30.
+
 ## One contract, two permissions
 
 **Stellar Testnet** · `CDWN5DBJW5JF764U5H5DUZ33TS5CI6QD7Z6E2JZD2Q3GIMJCZBZCK6CL` · [Ticket 1, all receipts and balances](docs/CONSENT.md)
@@ -45,7 +47,11 @@ The weekend is a decision scenario. The local seven-day test advances to one sec
 
 An inventory desk needs 110 VUSD by Monday. Selling at 120 now covers the bill. Keeping the full position preserves the upside, but selling later at 96 leaves a shortfall of 14. Exercising leaves 6 to spare. A writer willing to acquire inventory at an effective 116 earns 4 if the right expires unused and bears a loss of 20 at 96. A desk that cannot risk a missed payment should consider selling immediately.
 
-[Market study](http://127.0.0.1:3000/#history) applies 25 consecutive weekly XLM/USDC changes from Stellar to a hypothetical lot. Compared with waiting to sell, the 4 premium covered all three shortfalls but hurt the holder in 13 weeks. Compared with selling immediately, the put was ahead in only 4 of 25 weeks and behind by 34.32 VUSD overall. Change the premium to 5 and the writer’s total moves from −19.32 to +5.68 before costs. [Data and method](docs/WEEKLY.md) explain the exercise assumptions. XLM shocks illustrate risk. They cannot establish demand, fair option prices or equity volatility. [Market evidence and pilot criteria](docs/MARKET.md) separate public disclosures from open questions.
+[Market study](http://127.0.0.1:3000/#history) applies 25 consecutive weekly XLM/USDC changes from Stellar to a hypothetical lot. All 25 modeled Sunday sales covered 110 without protection. The lowest was 112.75. **The three shortfalls occurred over full Friday-to-Friday weeks.** At a premium of 4, protection covered all three but hurt the holder in 13 weeks compared with waiting to sell. Compared with selling immediately, the put was ahead in only 4 of 25 weeks and behind by 34.32 VUSD overall. Change the premium to 5 and the writer’s total moves from −19.32 to +5.68 before costs. [Data and method](docs/WEEKLY.md) explain the exercise assumptions. XLM shocks illustrate risk. They cannot establish demand, fair option prices or equity volatility. [Market evidence and pilot criteria](docs/MARKET.md) separate public disclosures from open questions.
+
+**Where that protection ends.** If the issuer blocks the sale through expiry, the premium is gone. An outside sale, if still legal, would miss 110 in 11 of those 25 weekly examples after paying 4. A desk relying on an unconditional payment should sell now. The narrower customer wants to keep transferable inventory through an event and has a fallback. A writer must value the inventory enough to fund the strike and bear a possible delivery delay.
+
+A [Stellar tracker](https://centrifuge.io/blog/jqqq-janushenderson-nasdaq) and two [fund disclosures](docs/MARKET.md#what-real-markets-tell-us) show that the underlying exposure exists on Stellar and that conventional funds buy and write puts. Their instruments differ. No issuer or writer has offered to trade through Vela.
 
 ## Reproduce and inspect
 
@@ -69,7 +75,7 @@ npm run verify:market
 | [Trustline controls](docs/TRUSTLINE.md) | 9 + 10 | Direct and reserved delivery with a missing trustline. |
 | [Original contract](docs/TESTNET.md) | 14 | Direct put, call and expiry. |
 
-`npm test` builds the direct contract and both delivery variants, then runs the Rust host and JavaScript suites. `npm run match` compares all three WASM binaries byte for byte with their deployment archives. `npm run archive` regenerates two local gzip fixtures for 300 direct tickets with five paths each and 150 reserved puts, including refusal and recovery. No normal setup, test or verification command submits a transaction. The experiment documents describe separate public runs with `--testnet`.
+The default `vela-delivery` build requires issuer consent. The transfer-only control requires explicit `--no-default-features`. `npm test` builds the direct contract and both delivery variants, then runs the Rust host and JavaScript suites. `npm run match` compares all three WASM binaries byte for byte with their deployment archives. `npm run archive` regenerates two local gzip fixtures for 300 direct tickets with five paths each and 150 reserved puts, including refusal and recovery. No normal setup, test or verification command submits a transaction. The experiment documents describe separate public runs with `--testnet`.
 
 ### Browser regression checks
 
@@ -86,7 +92,7 @@ The test serves the exported page on loopback with external requests blocked. It
 
 ## Scope and trust boundaries
 
-[Reserved delivery](delivery/README.md) is the default cash-secured put. The deployment matches [consent.wasm](evidence/consent.wasm), SHA-256 `fcdbd494c987ecf0b32422b5e5ec7d0a43d455d8291bc0d2d766fe27f15106ef`. Its older transfer-only control uses `safe.wasm`. The right expires. An existing delivery obligation survives. The [direct contract](contract/src/lib.rs) supplies the separate Write screen, direct puts, covered calls, full transfers and mutually approved buybacks. The control deployments lack trade consent. The direct contract also lacks aggregate reserve checks following clawback. Use them only with the supplied test assets.
+[Reserved delivery](delivery/README.md) is the default cash-secured put. The deployment matches [consent.wasm](evidence/consent.wasm), SHA-256 `fcdbd494c987ecf0b32422b5e5ec7d0a43d455d8291bc0d2d766fe27f15106ef`. Its older transfer-only control uses `safe.wasm`. The right expires. An existing delivery obligation survives. Both sides default to reserved delivery for puts. The [direct contract](contract/src/lib.rs) supplies optional direct swaps, covered calls, full transfers and mutually approved buybacks. The control deployments lack trade consent. The direct contract also lacks aggregate reserve checks following clawback. Use them only with the supplied test assets.
 
 [Quote checks](docs/QUOTES.md) guard **local entry only** with a synthetic median, freshness, quorum and spread limits. The contract binds the terms and checks the premium ceiling. It does not authenticate prices. A pause cannot cancel an existing right.
 

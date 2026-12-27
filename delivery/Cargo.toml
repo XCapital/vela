@@ -11,4 +11,5 @@ crate-type = ["cdylib"]
 soroban-sdk.workspace = true
 
 [features]
+default = ["consent"]
 consent = []

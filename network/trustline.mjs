@@ -23,7 +23,7 @@ const safe = process.argv.includes("--safe");
 const prefix = safe ? "safe" : "trustline";
 const wasm = readFileSync(
   safe
-    ? "target/wasm32v1-none/release/vela_delivery.wasm"
+    ? "target/control/vela_delivery.wasm"
     : "evidence/vela.wasm",
 );
 const [issuer, writer, buyer] = Array.from({ length: 3 }, () =>

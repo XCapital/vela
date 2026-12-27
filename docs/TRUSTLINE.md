@@ -64,7 +64,8 @@ node network/trustline.mjs --testnet
 ```
 
 ```sh
-stellar contract build --locked --package vela-delivery --features consent --out-dir target/consent
+stellar contract build --locked --package vela-delivery --no-default-features --out-dir target/control
+stellar contract build --locked --package vela-delivery --out-dir target/consent
 stellar contract build --locked --package vela-delivery
 node network/trustline.mjs --safe --testnet
 ```

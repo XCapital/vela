@@ -22,7 +22,7 @@ Friday and Sunday illustrate the selling decision. The local Rust test advances 
 
 ### Sources
 
-- [Local clock and exercise](../delivery-tests/src/bin/vela-check.rs#L85-L88)
+- [Local clock and exercise](../delivery-tests/src/bin/vela-check.rs#L89-L92)
 - [Separate Testnet timestamps](CONSENT.md#ticket-1-in-ledger-order)
 - [Vela’s weekend example](MARKET.md)
 - [Demo quote and seven-day term](QUOTES.md)
@@ -87,21 +87,30 @@ Open Market study for a separate experiment. Each Friday starts a new example wi
 
 With a weekly premium of 4, protection helped in 12 weeks and hurt in 13 compared with waiting to sell at market. The worst market sale returned 103.04 VUSD. Exercising netted 116.
 
+What if the issuer blocked exercise through expiry every week but still allowed a separate market sale? After paying 4 VUSD for each put, the desk would miss the 110 VUSD target in 11 of 25 Friday sales. The worst sale would net 99.04 VUSD. We have no estimate of how often an issuer would refuse.
+
 Selling immediately in all 25 examples would have yielded 3,000 VUSD, or 34.32 more than the protected sales. It would also have given up all subsequent gains. The put beat selling immediately in only four weeks.
 
 Raise the weekly premium to 5. All 25 protected sales still cover the bill. Relative to waiting and selling at market, the desk gives up 5.68 VUSD in total and the writer gains 5.68 before fees and funding costs.
 
-Global X QTR reported a cost of $146,808 for Nasdaq-100 puts on 31 July 2026. A fund paid to hedge that index. We still need evidence that holders and writers would trade through Vela. The XLM scenarios cannot establish demand or a fair premium.
+For a shorter holding period, start on the same 25 Fridays from 3 July to 18 December and sell on Sunday. All 25 unprotected Sunday sales covered the bill. The lowest modeled price was 112.75 VUSD. The fall to 96 in the demo is a hypothetical stress case for early exercise.
+
+If the desk paid 4 VUSD for a seven-day put each Friday and sold on Sunday at the better of the market price and the strike, total proceeds after premiums would be 2,933.45 VUSD. That is 66.55 less than selling immediately, before fees. This comparison assigns no resale value to an unused put.
+
+The XLM scenarios cannot establish demand or a fair premium.
 
 ### Sources
 
-- [Global X QTR, Schedule of Investments, 31 July 2026, page 5](https://assets.ctfassets.net/9gigg57dwmx9/funds-documents-qtr-prospectus-regulatory-q3-complete-c5d4d704b5/ec772c814ba54b1fd8c1341006fcc1f6/Q3-Complete-Holdings_QTR.pdf#page=5)
 - [Method, dates and sensitivity table](WEEKLY.md)
 - [182 daily averages](../evidence/weekly.json)
 - [Calculation](../web/weekly.js)
 - [Stellar Horizon XLM/USDC trade aggregates](https://horizon.stellar.org/trade_aggregations?base_asset_type=native&counter_asset_type=credit_alphanum4&counter_asset_code=USDC&counter_asset_issuer=GA5ZSEJYB37JRC5AVCIA5MOP4RHTM335X2KGX3IHOJAPP5RE34K4KZVN&resolution=86400000&start_time=1782518400000&end_time=1798243200000&limit=200&order=asc)
 
 ## 7. Would both sides agree on a premium?
+
+Global X’s QTR fund reported a cost of $146,808 for Nasdaq-100 puts on 31 July 2026. On 31 August 2026, the WisdomTree Equity Premium Income Fund (WTPI) reported two sets of FLEX puts it had written on the SPDR S&P 500 ETF Trust (SPY). The fund listed 3,491 contracts with a September expiry and 3,522 with an October expiry.
+
+WTPI received $13,800,894 in premiums on those 7,013 contracts and reported an unrealized loss of $2,968,544 on those positions. The funds traded different instruments. Neither fund is a Vela partner, and neither filing tells us what a desk would pay to hedge VSTK.
 
 We would first ask an issuer to approve the trade and custody, including a recovery plan if a writer remains ineligible. Then we would collect independent bids and asks for identical terms. We would stop if the issuer declines or prices never overlap.
 
@@ -111,6 +120,8 @@ Testnet history can expire. The archive lets reviewers repeat the consistency ch
 
 ### Sources
 
+- [Global X QTR, Schedule of Investments, 31 July 2026, page 5](https://assets.ctfassets.net/9gigg57dwmx9/funds-documents-qtr-prospectus-regulatory-q3-complete-c5d4d704b5/ec772c814ba54b1fd8c1341006fcc1f6/Q3-Complete-Holdings_QTR.pdf#page=5)
+- [WisdomTree Equity Premium Income Fund (WTPI), Schedule of Investments, 31 August 2026, page 226](https://www.sec.gov/Archives/edgar/data/1350487/000121465926013880/wtt83126ncsr.htm#T134)
 - [Pilot conditions](MARKET.md)
 - [Verification commands and limitations](CONSENT.md#check-the-records)
 - [Testnet deployment CDWN5DBJW5JF764U5H5DUZ33TS5CI6QD7Z6E2JZD2Q3GIMJCZBZCK6CL](https://horizon-testnet.stellar.org/transactions/691c323c667a37a86aada5f369b060e6793e00de7802e989835c592647dcb724)

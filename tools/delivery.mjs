@@ -22,6 +22,14 @@ for (const days of [1, 7, 30])
       const pending = r.steps.at(-2),
         done = r.steps.at(-1);
       assert.ok(done.afterExpiry);
+      assert.equal(r.steps[1].status, "Open");
+      assert.deepEqual(r.steps[1].vault, { base: 0, vusd: q.totalStrike });
+      assert.deepEqual(r.cancelled, {
+        ...r.steps[0],
+        action: "cancel",
+        status: "Cancelled",
+      });
+      assert.equal(r.issuerChecks.consentRestored, true);
       assert.deepEqual(r.withdrawn, r.steps[2]);
       assert.deepEqual(pending.vault, { base: qty, vusd: 0 });
       assert.deepEqual(pending.delta.buyer, {
@@ -38,7 +46,7 @@ writeFileSync(
   gzipSync(JSON.stringify(data), { level: 9 }),
 );
 console.log(
-  "Verified delivery and lapse across",
+  "Verified delivery, lapse and cancellation across",
   Object.keys(data).length,
   "different puts",
 );

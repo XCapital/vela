@@ -45,11 +45,19 @@ async function deliveryPath(q) {
     result.strike !== q.totalStrike ||
     result.qty !== q.qty ||
     result.days !== q.days ||
+    result.steps[1].status !== "Open" ||
+    result.cancelled?.status !== "Cancelled" ||
+    result.cancelled.action !== "cancel" ||
+    result.cancelled.holder !== null ||
+    result.cancelled.afterExpiry !== false ||
+    JSON.stringify(result.cancelled.delta) !==
+      JSON.stringify(result.steps[0].delta) ||
     JSON.stringify(result.withdrawn) !== JSON.stringify(result.steps[2]) ||
     !result.withdrawn ||
     !result.repeatClaimRejected ||
     !result.repeatExerciseRejected ||
-    !result.issuerChecks?.holderBlocked ||
+    !result.issuerChecks?.consentRestored ||
+    !result.issuerChecks.holderBlocked ||
     !result.issuerChecks.escrowBlocked ||
     !result.issuerChecks.writerBlockedAfterExpiry ||
     !result.issuerChecks.refundRejected ||
@@ -62,8 +70,7 @@ async function claimPosition() {
   const pos = current();
   if (!pos?.protected || pos.step.status !== "DeliveryPending") return;
   const full = await deliveryPath(pos.q);
-  pos.steps = full.steps;
-  pos.step = full.steps.at(-1);
+  recordStep(pos, full.steps.at(-1));
   render();
   scrollTo(0, 0);
 }

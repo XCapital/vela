@@ -34,6 +34,11 @@ test("all adjacent UTC Fridays reset one lot to 120 without rounding each week",
     near(w.market, (120 * w.endAvg) / w.startAvg);
     near(w.protected, Math.max(w.market, 120) - 4);
     near(w.partial, 110 + w.market / 12);
+    near(w.externalSale, w.market - 4);
+    const sunday = data.records[8 + 7 * i];
+    assert.equal(new Date(Number(sunday.timestamp)).getUTCDay(), 0);
+    near(w.sunday, (120 * Number(sunday.avg)) / w.startAvg);
+    near(w.sundayProtected, Math.max(w.sunday, 120) - 4);
     assert.ok(w.partial >= 110);
     near(w.delta, w.protected - w.market);
     near(w.writerNet, 4 - Math.max(0, 120 - w.market));
@@ -41,6 +46,13 @@ test("all adjacent UTC Fridays reset one lot to 120 without rounding each week",
   }
   near(r.marketTotal, 2946.3580614737975);
   near(r.protectedTotal, 2965.6828269164632);
+  near(r.weekends.min, 112.7493288965271);
+  near(r.weekends.marketTotal, 2996.821549319424);
+  near(r.weekends.protectedTotal, 2933.4459941093382);
+  assert.deepEqual(
+    [r.weekends.misses, r.weekends.protectedMisses, r.weekends.beatImmediate],
+    [0, 0, 2],
+  );
   near(r.immediateTotal, 3000);
   near(r.partialTotal, 2995.52983845615);
   near(r.protectedTotal - r.immediateTotal, -34.3171730835368);
@@ -51,6 +63,14 @@ test("all adjacent UTC Fridays reset one lot to 120 without rounding each week",
   near(r.net, 19.3247654426657);
   near(r.writerNet, -r.net);
   near(r.breakEvenPremium, 4.77299061770663);
+});
+
+test("withheld consent leaves the premium sunk if an outside sale remains possible", () => {
+  for (const [premium, count] of [[0, 3], [2, 4], [4, 11], [5, 11], [6, 12], [11, 20]]) {
+    const r = analyze(data, premium);
+    assert.equal(r.revokedMisses, count);
+    assert.equal(r.revokedMisses, r.weeks.filter((w) => w.market < 110 + premium).length);
+  }
 });
 
 test("a later daily average cannot affect earlier weeks", () => {
@@ -83,6 +103,11 @@ test("the premium is paid every week, including lapses, and reverses the writer 
     assert.equal(r.marketTotal, base.marketTotal);
     assert.equal(r.immediateTotal, 3000);
     assert.equal(r.partialTotal, base.partialTotal);
+    near(
+      r.weekends.protectedTotal,
+      base.weekends.protectedTotal + (4 - p) * 25,
+    );
+    assert.equal(r.weekends.misses, 0);
     assert.equal(
       r.beatImmediate,
       r.weeks.filter((w) => w.protected > 120).length,

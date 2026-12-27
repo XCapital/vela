@@ -127,7 +127,7 @@ function historyPage() {
     head(
       "Market study / 3 Jul – 25 Dec 2026",
       "Would you pay for the floor?",
-      "A desk needs 110 VUSD next Friday. We applied 25 weekly XLM/USDC moves on Stellar to a hypothetical 120 VUSD lot.",
+      `We applied 25 XLM/USDC moves on Stellar to a 120 VUSD lot. Without a put, ${r.misses} sales missed 110 by the next Friday. ${r.weekends.misses === 0 ? "None" : r.weekends.misses} missed it on Sunday.`,
     ) +
     `<div class="wrap page study"><div class="study-top"><strong>Weekly premium · VUSD</strong>
     <div class="seg">${variants.map((n) => bt("premium-" + n, n, n === samplePremium ? "checked" : "", "aria-pressed=" + (n === samplePremium))).join("")}</div>
@@ -140,9 +140,9 @@ function historyPage() {
     <div class="week-read" id="week-read" aria-live="polite">${weekDetail(selected)}</div>
     <p>Choose any bar. Protection improved the holder’s outcome in <b>${r.above} weeks</b> and cost more than it saved in <b>${r.below}</b>.</p></section>
     <aside class="panel budget"><span class="label">Weeks below 110 VUSD</span>
-    <div class="risk-pair${r.protectedMisses > r.misses ? " riskier" : ""}"><div><strong>${r.misses}</strong><span>Wait to sell</span></div>${icon("arrow-right")}<div><strong>${r.protectedMisses}</strong><span>With put</span></div></div>
+    <div class="risk-pair${r.protectedMisses > r.misses ? " riskier" : ""}"><div><strong>${r.misses}</strong><span>Wait to sell</span></div>${icon("arrow-right")}<div><strong>${r.protectedMisses}</strong><span>Approved put</span></div></div>
     ${tag("Net floor if exercised", unit(r.floor))}${tag("Total premiums", unit(r.premiums))}${tag("Gross exercise value", unit(r.payout.toFixed(2)))}
-    <p>${r.net > 0 ? "The writer lost more on purchases above market than they collected in premiums." : "Premiums covered the writer’s losses on purchases above market."} Changing the premium by 1 moves 25 VUSD between the two sides.</p>
+    <p id="consent-risk">If consent stays withdrawn, <b>${r.revokedMisses} of ${r.count} sales</b> fall short after the ${r.premium} premium, assuming a sale elsewhere remains legal.</p>
     <a class="out" href="#proof/consent">See the Testnet sale ${icon("arrow-right")}</a></aside></div>
     <section class="panel alternatives" aria-labelledby="alternatives-title">
     <div class="row"><h2 id="alternatives-title">Why not sell today?</h2><span class="mode">25 independent lots · VUSD</span></div>
@@ -155,12 +155,16 @@ function historyPage() {
     <p class="now-comparison" aria-live="polite">The put returned <strong>${money(Math.abs(vsNow))} VUSD ${vsNow < 0 ? "less" : "more"}</strong> in total than an immediate sale. You beat an immediate sale in <strong>${r.beatImmediate} of 25 weeks</strong>.</p>
     <p>For a firm payment, selling today is simpler. If fractions are tradable, selling 11/12 now covers the bill and leaves 1/12 exposed to price changes. The put preserves the upside on the full lot. If the issuer blocks the sale through expiry, the buyer loses the premium.</p>
     </section>
-    <section class="panel detail method"><h2>What the comparison measures</h2>
+    <section class="panel detail method"><h2>What about the weekend?</h2>
+    <p id="sunday-result">The fall to 96 is a stress scenario. Across the same ${r.count} starting Fridays, <b>${r.weekends.misses} of ${r.count} Sunday sales</b> fell below 110 without protection. The lowest was ${money(r.weekends.min)} VUSD. Paying ${r.premium} for seven days and exiting on Sunday returned ${money(r.weekends.protectedTotal)} VUSD in total, beating an immediate sale in ${r.weekends.beatImmediate} weeks.</p>
+    <h3>Would a writer agree?</h3>
+    <p id="writer-study">A writer willing to own the token at ${r.floor} VUSD locks 120. At a premium of ${r.premium}, the writer ${r.writerNet < 0 ? "lost" : "gained"} ${money(Math.abs(r.writerNet) / r.count)} VUSD per week on average, before funding and delivery costs. The sample breaks even at ${r.breakEvenPremium.toFixed(2)}. Actual bids and asks are unknown.</p>
+    <h3>What the comparison measures</h3>
     <p>Each week starts with a new lot worth 120. The comparison assumes permission to sell and no return on cash. Exercise requires the holder to act before expiry while the sale is permitted. The writer risks losing up to ${r.floor} VUSD on a delivered lot and may have to wait for delivery.</p>
     <p>We used all 26 Friday averages in 182 daily Horizon records. We apply each Friday-to-Friday percentage move to 120, then subtract the selected premium from the better of the market price and 120. Test assets only. XLM is a stress scenario for VSTK. It does not measure equity volatility, customer demand or tradable prices. Fees, delays and funding costs are excluded.</p>
     <div class="source-row">${link(VelaWeekly.source, "Source · Stellar Horizon")}${bt("market-check", "Verify 182 daily records " + icon("shield-check"), "outline")}</div>
     <p id="market-status" role="status">Historical observations · archived on 26 Dec 2026</p>
-    <details><summary>All 25 modeled weeks · VUSD</summary><div class="history-scroll"><table><thead><tr><th>2026 UTC</th><th>Wait</th><th>Sell 11/12 now</th><th>With put</th><th>Holder Δ</th><th>Writer Δ</th></tr></thead><tbody>${r.weeks.map((w) => `<tr><td>${weekTitle(w)}</td><td>${w.market.toFixed(2)}</td><td>${w.partial.toFixed(2)}</td><td>${w.protected.toFixed(2)}</td><td>${signedAmount(w.delta)}</td><td>${signedAmount(w.writerNet)}</td></tr>`).join("")}</tbody></table></div></details>
+    <details><summary>All 25 modeled weeks · VUSD</summary><div class="history-scroll"><table><thead><tr><th>2026 UTC</th><th>Next Friday</th><th>Sunday</th><th>Sell 11/12 now</th><th>Approved put</th><th>External sale after denial</th><th>Holder Δ</th><th>Writer Δ</th></tr></thead><tbody>${r.weeks.map((w) => `<tr><td>${weekTitle(w)}</td><td>${w.market.toFixed(2)}</td><td>${w.sunday.toFixed(2)}</td><td>${w.partial.toFixed(2)}</td><td>${w.protected.toFixed(2)}</td><td>${w.externalSale.toFixed(2)}</td><td>${signedAmount(w.delta)}</td><td>${signedAmount(w.writerNet)}</td></tr>`).join("")}</tbody></table></div></details>
     </section></div>`
   );
 }

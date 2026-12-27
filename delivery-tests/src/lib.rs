@@ -1,6 +1,6 @@
 //! Both the CLI and the tests load the deployed build, never a native mock.
 pub mod delivery {
-    soroban_sdk::contractimport!(file = "../target/wasm32v1-none/release/vela_delivery.wasm");
+    soroban_sdk::contractimport!(file = "../target/control/vela_delivery.wasm");
 }
 
 use soroban_sdk::{

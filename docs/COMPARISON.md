@@ -2,6 +2,8 @@
 
 **Selling now for 120 VUSD covers the [110 VUSD bill](MARKET.md).** Vela gives a holder who chooses to wait a right to sell a fixed lot before expiry. The right depends on continuing approval. If the holder exercises while the writer cannot receive the asset, the contract can pay the holder and reserve the lot for that writer.
 
+The useful test for an issuer is to **keep the writer restricted and change only consent for the sale**. A transfer check alone would miss a veto while the vault remains eligible. A direct swap would reject both attempts. Vela rejected the first attempt, funded the second against the token, and delivered later to one fixed recipient. The [signed refusal and payment](CONSENT.md) make that distinction testable. It is a choice for issuers that permit custody under those conditions. A blanket freeze or a requirement for immediate delivery rules it out.
+
 ## What changes the result on Stellar Testnet?
 
 | Test | What happened |

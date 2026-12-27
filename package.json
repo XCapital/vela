@@ -7,7 +7,7 @@
     "node": ">=22.12"
   },
   "scripts": {
-    "build": "stellar contract build --locked --package vela && stellar contract build --locked --package vela-delivery --features consent --out-dir target/consent && stellar contract build --locked --package vela-delivery && cargo build --locked -p vela-lab -p delivery-tests",
+    "build": "stellar contract build --locked --package vela && stellar contract build --locked --package vela-delivery --no-default-features --out-dir target/control && stellar contract build --locked --package vela-delivery --out-dir target/consent && stellar contract build --locked --package vela-delivery && cargo build --locked -p vela-lab -p delivery-tests",
     "test": "npm run build && cargo test --locked -p vela-lab -p delivery-tests && node --test spec/*.test.mjs network/issuer.test.mjs",
     "start": "npm run build && node server.mjs",
     "replay": "node server.mjs --replay",

@@ -30,6 +30,18 @@ Yes, in total at the assumed premium of 4. This separate Friday-to-Friday compar
 
 Selling 11/12 of a divisible token at 120 raises 110. Selling the remaining 1/12 at M makes total proceeds `110 + M / 12`. This assumes fractional sale is available, no interest on cash and no fees. The protected strategy beat an immediate sale in only 4 weeks. It trailed the immediate sale by 34.32 and the partial sale by 29.85 in total. The benefit for an inventory desk is keeping all the upside beyond the premium, subject to permission to sell. For a fixed payment with no flexibility, selling today removes the risk of losing authorization.
 
+## Did the weekend example occur?
+
+No. Using each of the same 25 opening Fridays and the Sunday two days later, the lowest modeled price was 112.75 VUSD on 15 November. No unprotected Sunday sale fell below the 110 budget. The 96 in the presentation is a hypothetical early exercise stress, outside this sample of Sunday changes.
+
+The CLI reports each Sunday benchmark S as `120 × Sunday average / starting Friday average`. With the same seven-day premium of 4, a desk exiting early receives `max(120, S) − 4` in this model. It discards any remaining option value if unused. Sunday totals were 2,996.82 VUSD without protection and 2,933.45 with it. Protection beat a sale at the opening price in just 2 weeks and trailed it by 66.55 overall. This sensitivity check uses a fixed Sunday decision time, with no search for the best exit day.
+
+## What if consent never returns?
+
+Keep the same 25 weeks and pay 4 at purchase. Now assume the issuer withdraws consent for **this ticket** before exercise and never restores it in time. If a separate sale at the Friday benchmark M is still permitted, the desk receives `M − 4` after premium. **11 of 25** such sales fall below 110, versus 3 without buying protection and 0 with timely authorized exercise. This is a stress test of a policy decision. There were no observed revocations in the price data. If all transfers are frozen, this fallback is unavailable.
+
+The [calculator](../web/weekly.js) and `node network/check-weekly.mjs --weeks` show how these counts change with premium. The [Testnet refusal](CONSENT.md) proves that a withdrawal can stop execution. The separate [local expiry test](../delivery-tests/src/consent.rs) checks what happens if approval never returns.
+
 ## How much does the premium matter?
 
 Each extra 1 VUSD of premium moves 25 VUSD from the holder to the writer across this sample. Gross exercise value totaled 119.32 VUSD across 20 weeks. The default premiums totaled 100 VUSD across 25. At 5 per week the holder still met the budget every time, but the writer came out ahead.

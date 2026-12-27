@@ -51,14 +51,17 @@ fn run(qty: i128, strike: i128, premium: i128, days: u64) -> Value {
     let c = Client::new(&h.e, &h.vault);
     let expiry = NOW + days * 86_400;
     let mut steps = vec![step(&h, "start", expiry)];
-    c.write(
-        &h.writer,
-        &ID,
-        &(qty * UNIT),
-        &(strike * UNIT),
-        &(premium * UNIT),
-        &expiry,
-    );
+    let open = |host: &Host| {
+        Client::new(&host.e, &host.vault).write(
+            &host.writer,
+            &ID,
+            &(qty * UNIT),
+            &(strike * UNIT),
+            &(premium * UNIT),
+            &expiry,
+        );
+    };
+    open(&h);
     steps.push(step(&h, "write", expiry));
     c.decide(&ID, &h.buyer, &true);
     c.buy(&ID, &h.buyer, &(premium * UNIT));
@@ -82,6 +85,7 @@ fn run(qty: i128, strike: i128, premium: i128, days: u64) -> Value {
     assert_eq!(refused, unchanged);
     c.decide(&ID, &h.buyer, &true);
     assert!(c.consent(&ID).unwrap().allowed);
+    assert_eq!(step(&h, "buy", expiry), unchanged);
     // The full lot stays exercisable up to, but excluding, the deadline.
     h.e.ledger().set_timestamp(expiry - 1);
     c.exercise_safe(&ID, &h.buyer);
@@ -108,14 +112,7 @@ fn run(qty: i128, strike: i128, premium: i128, days: u64) -> Value {
     // release. This branch cannot rewrite the already-exercised position.
     let alternate = Host::with_wasm(qty, strike, premium, WASM);
     let control = Client::new(&alternate.e, &alternate.vault);
-    control.write(
-        &alternate.writer,
-        &ID,
-        &(qty * UNIT),
-        &(strike * UNIT),
-        &(premium * UNIT),
-        &expiry,
-    );
+    open(&alternate);
     control.decide(&ID, &alternate.buyer, &true);
     control.buy(&ID, &alternate.buyer, &(premium * UNIT));
     control.decide(&ID, &alternate.buyer, &false);
@@ -127,9 +124,29 @@ fn run(qty: i128, strike: i128, premium: i128, days: u64) -> Value {
     control.set_auths(&[]).reclaim(&ID);
     assert_eq!(control.read(&ID).status, Status::Expired);
     let lapsed = step(&alternate, "reclaim", expiry);
-    json!({"lapsed":lapsed,"side":"put","qty":qty,"strike":strike,"premium":premium,"days":days,"mode":"delivery","steps":steps,
+    // A voluntary lapse with approval intact must give the same refund.
+    let idle = Host::with_wasm(qty, strike, premium, WASM);
+    open(&idle);
+    let unused = Client::new(&idle.e, &idle.vault);
+    unused.decide(&ID, &idle.buyer, &true);
+    unused.buy(&ID, &idle.buyer, &(premium * UNIT));
+    idle.e.ledger().set_timestamp(expiry + 1);
+    unused.set_auths(&[]).reclaim(&ID);
+    assert_eq!(unused.read(&ID).status, Status::Expired);
+    assert_eq!(step(&idle, "reclaim", expiry), lapsed);
+
+    // Cancel an independently funded, unsold offer before any premium changes hands.
+    let unsold = Host::with_wasm(qty, strike, premium, WASM);
+    open(&unsold);
+    assert_eq!(step(&unsold, "write", expiry), steps[1]);
+    let offer = Client::new(&unsold.e, &unsold.vault);
+    offer.cancel(&ID, &unsold.writer);
+    assert_eq!(offer.read(&ID).status, Status::Cancelled);
+    let cancelled = step(&unsold, "cancel", expiry);
+    assert_eq!(cancelled["delta"], steps[0]["delta"]);
+    json!({"cancelled":cancelled,"lapsed":lapsed,"side":"put","qty":qty,"strike":strike,"premium":premium,"days":days,"mode":"delivery","steps":steps,
     "repeatExerciseRejected":repeat_exercise_rejected,"repeatClaimRejected":repeat_claim_rejected,
-    "withdrawn":refused,"issuerChecks":{"holderBlocked":true,"escrowBlocked":true,"writerBlockedAfterExpiry":true,
+    "withdrawn":refused,"issuerChecks":{"consentRestored":true,"holderBlocked":true,"escrowBlocked":true,"writerBlockedAfterExpiry":true,
        "exerciseSecondsBeforeExpiry":1, "refundRejected":true, "restored":true}})
 }
 

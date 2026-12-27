@@ -1724,6 +1724,7 @@ html {
   gap: 12px;
 }
 .consent .compare .verify > div {
+  font-size: clamp(14px, 1.35vw, 17px);
   max-width: 70%;
 }
 .consent .getpack {
@@ -2058,4 +2059,8 @@ html {
   .modal p.fine {
     margin-top: 8px;
   }
+}
+
+.log .lucide-circle-x {
+  color: #983b17;
 }

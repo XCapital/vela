@@ -40,7 +40,8 @@ const isPut = (q) => q.side === "put";
 const capital = (s) => s[0].toUpperCase() + s.slice(1);
 const title = (q) =>
   capital(q.side) + " · " + q.qty + " VSTK at " + num(q.strike) + " VUSD";
-const backing = (q) => (isPut(q) ? q.totalStrike + " VUSD" : q.qty + " VSTK");
+const backing = (q) =>
+  isPut(q) ? num(q.totalStrike) + " VUSD" : q.qty + " VSTK";
 const timeText = (d) => d + " day" + (d === 1 ? "" : "s");
 const payoff = (q, x) =>
   q.qty * Math.max(0, isPut(q) ? q.strike - x : x - q.strike) - q.premium;
@@ -96,7 +97,7 @@ function market() {
     put = isPut(q),
     writer = onWriter();
   const summary = writer
-    ? `Direct swap. Lock ${backing(q)} and collect ${q.premium} VUSD when the buyer accepts.`
+    ? `Lock ${backing(q)}. Collect ${q.premium} VUSD when a buyer accepts.`
     : put
       ? `Sell ${q.qty} VSTK for ${q.totalStrike} VUSD within ${timeText(q.days)}. Pay ${q.premium} now, net ${q.totalStrike - q.premium} if you exercise.`
       : `Pay ${q.premium} VUSD for the right to buy ${q.qty} VSTK for ${q.totalStrike} VUSD within ${timeText(q.days)}.`;
@@ -104,7 +105,7 @@ function market() {
  <div class="intro"><div class="eyebrow"><span class="code">VSTK <span>/</span> VUSD</span> <span class="sep"></span> Test assets only</div>
  <h1>${writer ? (put ? "Write a cash-secured put" : "Write a covered call") : put ? "Lock in your exit price" : "Fix your purchase price"}<span>.</span></h1>
  <p>${summary}</p>
- ${!writer && put ? '<p class="why">The issuer can stop the sale. With approval, the vault can pay you even if the writer can’t receive VSTK yet.</p>' : ""}
+ ${put ? `<p class="why">${writer ? "With reserved delivery, the vault holds VSTK for you until the issuer permits collection." : "The issuer can stop the sale. With approval, the vault can pay you even if the writer can’t receive VSTK yet."}</p>` : ""}
  <div class="inline">${bt("story", icon("play") + " Weekend scenario", "ghost")}<a class="bare" href="#proof/consent" data-proof="6">Verify on Testnet ${icon("arrow-up-right")}</a></div>
  </div></div></section>
  <div class="wrap desk">
@@ -250,43 +251,76 @@ async function path(q, mode) {
     throw Error("Mismatch");
   return run.steps;
 }
-function review(
-  order = null,
-  action = onWriter() ? "write" : "buy",
-  id = null,
-) {
+const settlementName = (reserved) =>
+  reserved ? "Reserved delivery" : "Direct swap";
+function settlementInfo(reserved, writer) {
+  if (!reserved)
+    return "Separate contract without a ticket consent check. Both sides need eligible accounts and trustlines. An issuer clawback can leave other tickets underfunded.";
+  return writer
+    ? "The issuer must approve the trade at purchase and exercise. If you can’t receive VSTK, the vault holds it for you, even after expiry."
+    : "The issuer must approve your trade at purchase and exercise. The vault holds the token until the writer can receive it.";
+}
+function review(offer = null) {
   if (outage) {
     toast("Restore the demo feed before entering a new trade.");
     return;
   }
-  const q = entryQuote(order ?? ticket),
-    writer = action === "write";
-  pending = { q, action, id, protected: isPut(q) && action === "buy" && !id };
+  if (offer && offer.step.status !== "Open") return;
+  const q = entryQuote(offer?.q ?? ticket),
+    writer = onWriter() && !offer,
+    put = isPut(q),
+    reserved = offer ? offer.protected : put;
+  if (offer && offer.q.premium !== q.premium) {
+    toast("The current premium no longer matches this offer.");
+    return;
+  }
+  pending = {
+    q,
+    action: writer ? "write" : "buy",
+    offer,
+    protected: reserved,
+  };
+  const obligation = `If the buyer exercises, you must ${put ? "buy" : "sell"} ${q.qty} VSTK for ${num(q.totalStrike)} VUSD.`;
+  const risk = put
+    ? `If VSTK falls to zero and the buyer exercises, you lose ${num(q.totalStrike - q.premium)} VUSD after premium, before fees.`
+    : `Above ${q.breakEven} VUSD per token, holding VSTK would pay more even after premium. The upside you give up has no limit.`;
   modal(
     writer ? "Review your offer" : "Review your " + q.side,
     `<div class="exline">${title(q)}</div>
- <p>${writer ? "Direct swap. Both sides need eligible accounts and trustlines. An issuer clawback can leave other tickets underfunded on this route." : "You can " + prettyState(q).replace(/^[A-Z]/, (x) => x.toLowerCase()) + " before expiry if permitted."}</p>
- ${pending.protected ? `<div class="seg paths">${bt("delayed", "Reserved delivery", "checked", 'aria-pressed="true"')}${bt("instant", "Direct swap", "", "aria-pressed=false")}</div><p class="fine" id="choice">The issuer must approve your trade at purchase and exercise. The vault holds the token until the writer can receive it.</p>` : ""}
- <div class="lines">${tag("Term", timeText(q.days))}${tag("Writer locks", backing(q))}${tag("Total strike", unit(q.totalStrike))}
- ${tag("Premium", unit(q.premium))}${tag("Holder delivers to exercise", isPut(q) ? q.qty + " VSTK" : q.totalStrike + " VUSD")}</div>
- <div class="note">${writer ? "If the option is exercised, you must honor the agreed price even if the market moves against you." : "If approval lapses or transfers fail, you could lose the premium plus fees."}</div>
+ <p>${writer ? obligation : "You can " + prettyState(q).replace(/^[A-Z]/, (x) => x.toLowerCase()) + " before expiry if permitted."}</p>
+ ${put && !offer ? `<div class="seg paths">${bt("delayed", settlementName(true), "checked", 'aria-pressed="true"')}${bt("instant", settlementName(false), "", "aria-pressed=false")}</div>` : tag("Settlement", settlementName(reserved))}
+ <p class="fine" id="choice" aria-live="polite">${settlementInfo(reserved, writer)}</p>
+ <div class="lines">${tag("Term", timeText(q.days))}${tag(writer ? "You lock" : "Writer locks", backing(q))}${tag("Total strike", unit(q.totalStrike))}
+ ${tag(writer ? "Premium if sold" : "Premium", unit(q.premium))}${writer ? "" : tag("Holder delivers to exercise", put ? q.qty + " VSTK" : q.totalStrike + " VUSD")}</div>
+ <div class="note">${writer ? risk : "If approval lapses or transfers fail, you could lose the premium plus fees."}</div>
  ${bt("confirm", writer ? "Lock " + backing(q) : "Pay " + q.premium + " VUSD in demo", "primary")}<p class="fine center">${via} · Simulated accounts · No network submission</p>`,
   );
 }
-function formatStep(p, q) {
+function recordStep(position, step, decision) {
+  position.step = step;
+  // The host returns unchanged balances on a refusal. Label the local replay
+  // separately so it does not appear to be a second premium payment.
+  position.steps.push(decision ? { ...step, decision } : step);
+}
+function formatStep(p, q, reserved) {
   const desc = {
+    "withdraw-consent":
+      "Simulated issuer withdrew consent. Exercise rejected. No assets moved.",
+    "approve-consent": "Simulated issuer reapproved the trade.",
     start: "Fund independent test accounts",
     write: "The writer locks " + backing(q),
-    buy: "The buyer pays " + q.premium + " VUSD",
+    buy: reserved
+      ? `Issuer approved this trade. Buyer paid ${q.premium} VUSD. Issuer then suspended the writer’s VSTK receipt.`
+      : "The buyer pays " + q.premium + " VUSD",
     transfer: "The holder transfers the full option to a second account",
     buyback: "Both parties approve a sale back for " + q.premium + " VUSD",
     cancel: "Return unsold collateral to the writer",
     reclaim: "Advance to expiry and return collateral to the writer",
-    exercise_safe: `Holder receives ${q.totalStrike} VUSD. The contract reserves ${q.qty} VSTK for the writer.`,
-    claim_writer: "The writer receives the reserved asset after expiry",
-    exercise: `Exchange ${q.qty} VSTK for ${q.totalStrike} VUSD in one invocation`,
+    exercise_safe: `Holder receives ${num(q.totalStrike)} VUSD. The contract reserves ${q.qty} VSTK for the writer.`,
+    claim_writer: "Issuer restored receipt after expiry. Only the writer receives the reserved asset.",
+    exercise: `Exchange ${q.qty} VSTK for ${num(q.totalStrike)} VUSD in one invocation`,
   };
-  return `<div class="log">${icon("circle-check")}<div><strong>${desc[p.action]}</strong><p>Escrow holds ${p.vault.base} VSTK and ${p.vault.vusd} VUSD.</p></div></div>`;
+  return `<div class="log">${icon(p.decision === "withdraw-consent" ? "circle-x" : "circle-check")}<div><strong>${desc[p.decision || p.action]}</strong><p>Escrow holds ${p.vault.base} VSTK and ${num(p.vault.vusd)} VUSD.</p></div></div>`;
 }
 async function withBusy(button, fn) {
   if (busy) return;
@@ -320,6 +354,15 @@ function positionLabel(position) {
     ? "Consent withdrawn"
     : stageName(position.step.status);
 }
+function offerDetail(p) {
+  const { q, step } = p;
+  if (step.status === "Cancelled")
+    return `<div class="completion">${icon("circle-check")}<div><h3>Collateral returned to the writer</h3><p>The writer recovered ${backing(q)}. No buyer paid a premium.</p></div></div>
+    <div class="ctas"><a class="primary" href="#write">Write another option</a></div>`;
+  return `<h3>Offer open · ${q.premium} VUSD premium if sold</h3>
+    <p>You can cancel before a buyer accepts. Switch to the buyer to review the same offer${p.protected ? " with simulated issuer approval" : ""}.</p>
+    <div class="ctas">${bt("take", "Continue as buyer", "primary", outage ? "disabled" : "")}${bt("act-cancel", "Cancel offer", "outline")}</div>`;
+}
 function displayPositions() {
   const p = current() || positions[0];
   if (!p)
@@ -327,29 +370,31 @@ function displayPositions() {
   const { q, step, steps } = p,
     open = step.status === "Open",
     sold = step.status === "Sold",
-    closed = !open && !sold;
-  const delta = step.delta.buyer;
+    closed = !open && !sold,
+    writer = open || step.status === "Cancelled",
+    label = writer ? "Writer change" : "Buyer change",
+    delta = writer ? step.delta.writer : step.delta.buyer;
   return `<div class="position-layout"><div class="list"><div class="row"><b>This session</b><span>${positions.length}</span></div>${positions.map((a) => bt("pos-" + a.id, `<span class="row"><b>${capital(a.q.side)} · ${a.q.strike} VUSD</b><span>#${a.id}</span></span><span class="row"><span>${a.q.qty} VSTK / ${timeText(a.q.days)}</span><strong>${positionLabel(a)}</strong></span>`, "entry " + (a === p ? "highlight" : ""))).join("")}<a href="#trade" class="bare">${icon("plus")} New position</a></div>
  <section class="panel detail">
  <div class="row"><h2>${title(q)}</h2><span class="stamp${p.denied && sold ? " denied" : ""}">${positionLabel(p)}</span></div>
- <p class="caption">${via} · ${timeText(q.days)} · ${p.protected ? "Reserved delivery" : "Direct swap"} · Separate test balances</p>
+ <p class="caption">${via} · ${timeText(q.days)} · ${settlementName(p.protected)} · Separate test balances</p>
  ${closed ? "" : `<div class="recovery ${outage ? "paused" : ""}"><div><b>${outage ? "Simulated feed paused" : "Simulated price feed"}</b><p>${outage ? "No fresh prices. The contract still uses the original strike." : "Pause the feed to test whether an existing position can settle."}</p></div>${bt("outage", outage ? "Restore feed" : "Pause feed", "outline")}</div>`}
- <div class="metrics">${metric("Escrow", step.vault.base ? unit(step.vault.base, "VSTK") : unit(step.vault.vusd))}${metric("Buyer change", sign(delta.base) + " <em>VSTK</em>")}${metric("Buyer change", sign(delta.vusd) + " <em>VUSD</em>")}</div>
+ <div class="metrics">${metric("Escrow", step.vault.base ? unit(step.vault.base, "VSTK") : unit(step.vault.vusd))}${metric(label, sign(delta.base) + " <em>VSTK</em>")}${metric(label, sign(delta.vusd) + " <em>VUSD</em>")}</div>
  ${p.protected && ["DeliveryPending", "Claimed"].includes(step.status) ? `<div class="net"><div><span>Sale proceeds after premium</span><strong>${q.totalStrike} − ${q.premium} = ${q.totalStrike - q.premium} VUSD</strong></div><div><span>Compared with a sale at ${p.comparison} per token</span><strong>${sign(q.totalStrike - q.premium - p.comparison * q.qty)} VUSD</strong></div></div>` : ""}
  ${
-   p.protected
-     ? deliveryDetail(p)
-     : sold
-       ? `<h3>${prettyState(q)}</h3><p>Exercise now or advance to expiry. A real option can expire unexercised. You must still own the asset you deliver.</p>
+   writer
+     ? offerDetail(p)
+     : p.protected
+       ? deliveryDetail(p)
+       : sold
+         ? `<h3>${prettyState(q)}</h3><p>Exercise now or advance to expiry. A real option can expire unexercised. You must still own the asset you deliver.</p>
  <div class="ctas">${bt("act-exercise", "Exercise " + q.side + icon("arrow-right"), "primary")}${bt("act-expire", "Let it expire", "outline")}</div>
  <details><summary>Transfer or sell back</summary><p>In the local test, transfer moves the right to account B, which immediately exercises. Buyback requires the writer and buyer to agree on a price. This example uses the original premium.</p><div class="ctas">${bt("act-transfer", "Transfer & exercise", "outline")}${bt("act-buyback", "Sell back", "outline")}</div></details>`
-       : open
-         ? `<p>You can cancel before a buyer accepts. To try the other side, switch to a buyer who accepts your offer.</p><div class="ctas">${bt("take", "Continue as buyer", "primary", outage ? "disabled" : "")}${bt("act-cancel", "Cancel offer", "outline")}</div>`
          : `<div class="completion">${icon("circle-check")}<div><h3>${step.status === "Exercised" ? "Both transfers settled together" : "Collateral returned to the writer"}</h3>
  <p>${step.status === "Exercised" ? (p.noFeed ? "The settlement completed with the demo feed paused. " : "") + "The exchange used the original terms. No price lookup was needed." : step.status === "Expired" ? "The writer kept the premium and reclaimed the collateral." : "The option has closed."}</p></div></div>
  <div class="ctas"><a href="#proof" class="primary" data-proof="${isPut(q) ? 2 : step.status === "Expired" ? 3 : 1}">${step.status === "Expired" && isPut(q) ? "See a separate exercised put" : "Testnet examples"} ${icon("arrow-right")}</a><a class="outline" href="#trade">New trade</a></div>`
  }
- <details ${closed ? "open" : ""}><summary>Execution log</summary>${steps.map((s) => formatStep(s, q)).join("")}
+ <details ${closed ? "open" : ""}><summary>Execution log</summary>${steps.map((s) => formatStep(s, q, p.protected)).join("")}
  <div class="grid3 headings"><span>Net changes</span><span>VSTK</span><span>VUSD</span></div>
  ${Object.entries(step.delta)
    .map(
@@ -360,25 +405,28 @@ function displayPositions() {
  <p class="fine">This isolated lab uses a virtual clock. Each action ${packed ? "shows a precomputed" : "replays a"} Soroban run through the selected step. Reloading clears local positions.</p></section></div>`;
 }
 async function accept() {
-  const { q, action, id } = pending;
+  const { q, action, offer, protected: protectedPut } = pending;
+  if (offer && (offer.step.status !== "Open" || offer.protected !== protectedPut))
+    return;
   VelaQuotes.confirm(q, { feeds: outage ? [] : VelaQuotes.demoFeeds() });
-  const protectedPut = pending.protected;
   const result = protectedPut
     ? (await deliveryPath(q)).steps
     : await path(q, "exercise");
-  const steps = result.slice(0, action === "buy" ? 3 : 2);
-  const pos = {
-    q,
-    steps,
-    step: steps.at(-1),
-    id: id || ++seq,
-    protected: protectedPut,
-    comparison: spots[q.side],
-  };
-  if (id) {
-    positions[positions.findIndex((p) => p.id === id)] = pos;
-  } else positions.unshift(pos);
-  focusId = pos.id;
+  if (offer) {
+    recordStep(offer, result[2]);
+    focusId = offer.id;
+  } else {
+    const steps = result.slice(0, action === "buy" ? 3 : 2);
+    focusId = ++seq;
+    positions.unshift({
+      q,
+      steps,
+      step: steps.at(-1),
+      id: focusId,
+      protected: protectedPut,
+      comparison: spots[q.side],
+    });
+  }
   dialog.close();
   go("positions");
 }
@@ -422,22 +470,21 @@ function askEnd(mode) {
 }
 async function finish(mode) {
   const p = current();
-  if (!p || !["Sold", "Open"].includes(p.step.status)) return;
-  if (
-    p.protected &&
-    (p.step.status !== "Sold" ||
-      !["exercise", "expire"].includes(mode) ||
-      (p.denied && mode === "exercise"))
-  )
-    return;
-  const d = p.protected ? await deliveryPath(p.q) : null;
-  const full = d
-    ? mode === "expire"
-      ? [...d.steps.slice(0, 3), d.lapsed]
-      : d.steps.slice(0, 4)
-    : await path(p.q, mode);
-  p.steps = full;
-  p.step = full.at(-1);
+  if (!p || p.step.status !== (mode === "cancel" ? "Open" : "Sold")) return;
+  if (p.protected) {
+    if (p.denied && mode === "exercise") return;
+    const run = await deliveryPath(p.q);
+    const next = {
+      cancel: run.cancelled,
+      expire: run.lapsed,
+      exercise: run.steps[3],
+    }[mode];
+    if (!next) return;
+    recordStep(p, next);
+  } else {
+    p.steps = await path(p.q, mode);
+    p.step = p.steps.at(-1);
+  }
   p.noFeed = outage;
 
   dialog.close();
@@ -550,12 +597,12 @@ async function verify(button) {
 }
 function story() {
   modal(
-    "A weekend price drop",
+    "A weekend stress test",
     `<p>Your desk needs 110 VUSD by Monday. On Friday, one token trades at 120. You buy a seven-day put. On Sunday the price falls to 96.</p>
  <div class="lines">${tag("Sell on Sunday", unit(96))}${tag("Exercise with issuer approval", unit(120))}${tag("Premium paid", unit(4))}${tag("After premium", unit(116))}</div>
  <div class="note"><b>20 more</b> than selling on Sunday, but 4 less than selling on Friday. If the price rises to 144, you can sell at market and net 140. Fees excluded.</div>
  <p>The writer locks 120 and collects 4. At 96, they lose 20. If the issuer blocks the sale through expiry, you lose the premium.</p>
- ${bt("preset", "Try the weekend put " + icon("arrow-right"), "primary")}<p class="fine center">Test assets only. Illustrative prices.</p>`,
+ ${bt("preset", "Try the weekend put " + icon("arrow-right"), "primary")}<p class="fine center">Test assets only. The drop to 96 is hypothetical.</p>`,
   );
 }
 function guide() {
@@ -737,14 +784,16 @@ document.addEventListener("click", (e) => {
     return;
   }
   if (a === "instant" || a === "delayed") {
+    if (pending.offer || !isPut(pending.q)) return;
     pending.protected = a === "delayed";
     dialog.querySelectorAll(".paths button").forEach((b) => {
       b.classList.toggle("checked", b === target);
       b.setAttribute("aria-pressed", b === target);
     });
-    $("#choice").textContent = pending.protected
-      ? "The issuer must approve your trade at purchase and exercise. The vault holds the token until the writer can receive it."
-      : "Separate test contract. No ticket consent check. Both sides must be eligible at exercise. No aggregate reserve check after clawback.";
+    $("#choice").textContent = settlementInfo(
+      pending.protected,
+      pending.action === "write",
+    );
     return;
   }
   if (a === "withdraw-consent" || a === "approve-consent") {
@@ -754,7 +803,7 @@ document.addEventListener("click", (e) => {
       const run = await deliveryPath(p.q);
       if (p.step.status !== "Sold") return;
       p.denied = a === "withdraw-consent";
-      p.step = p.denied ? run.withdrawn : run.steps[2];
+      recordStep(p, p.denied ? run.withdrawn : run.steps[2], a);
       if (page === "positions") render();
     });
   }
@@ -790,7 +839,7 @@ document.addEventListener("click", (e) => {
   if (a === "save-issuer") return downloadIssuer();
   if (a === "check-pair") return checkPair(target);
   if (a === "review") return review();
-  if (a === "take") return review(current().q, "buy", focusId);
+  if (a === "take") return review(current());
   if (a === "confirm") return withBusy(target, accept);
   if (a.startsWith("act-")) return askEnd(a.slice(4));
   if (a.startsWith("end-")) return withBusy(target, () => finish(a.slice(4)));

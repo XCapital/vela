@@ -3,12 +3,12 @@ import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 for (const [built, archived] of [
   ["vela", "vela"],
-  ["vela_delivery", "safe"],
+  ["control", "safe"],
   ["consent", "consent"],
 ]) {
   const fresh = readFileSync(
-    built === "consent"
-      ? "target/consent/vela_delivery.wasm"
+    built !== "vela"
+      ? "target/" + built + "/vela_delivery.wasm"
       : "target/wasm32v1-none/release/" + built + ".wasm",
   );
   assert.ok(
@@ -21,3 +21,8 @@ for (const [built, archived] of [
     createHash("sha256").update(fresh).digest("hex"),
   );
 }
+assert.deepEqual(
+  readFileSync("target/wasm32v1-none/release/vela_delivery.wasm"),
+  readFileSync("evidence/consent.wasm"),
+  "The default release must require ticket consent",
+);

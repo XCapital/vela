@@ -42,6 +42,10 @@
       if (!(units > 0) || !Number.isSafeInteger(units * strike))
         throw new Error("Invalid daily avg at index " + i);
       const date = new Date(t);
+      if (prior && date.getUTCDay() === 0) {
+        // Use the Sunday inside the same week, keeping the seven-day premium.
+        prior.sunday = (strike * units) / prior.units;
+      }
       if (date.getUTCDay() !== 5) continue;
       const end = date.toISOString().slice(0, 10);
       if (prior) {
@@ -53,10 +57,15 @@
           end,
           startAvg: prior.units / 1e7,
           endAvg: units / 1e7,
+          sunday: prior.sunday,
+          sundayProtected: Math.max(strike, prior.sunday) - premium,
           market,
           // Hypothetical divisible lot. Fund the bill immediately, then sell
           // only the remaining fraction at the end of the example.
           partial: budget + market * ((strike - budget) / strike),
+          // Exercise unavailable through expiry, but another lawful sale
+          // remains possible. Count the already-paid premium in that case.
+          externalSale: market - premium,
           protected: proceeds,
           delta,
           writerNet: -delta,
@@ -81,7 +90,16 @@
       budget,
       premium,
       floor: strike - premium,
+      weekends: {
+        min: Math.min(...weeks.map((w) => w.sunday)),
+        misses: weeks.filter((w) => w.sunday < budget).length,
+        protectedMisses: weeks.filter((w) => w.sundayProtected < budget).length,
+        beatImmediate: weeks.filter((w) => w.sundayProtected > strike).length,
+        marketTotal: weeks.reduce((s, w) => s + w.sunday, 0),
+        protectedTotal: weeks.reduce((s, w) => s + w.sundayProtected, 0),
+      },
       misses: weeks.filter((w) => w.market < budget).length,
+      revokedMisses: weeks.filter((w) => w.externalSale < budget).length,
       protectedMisses: weeks.filter((w) => w.protected < budget).length,
       above: weeks.filter((w) => w.delta > 0).length,
       below: weeks.filter((w) => w.delta < 0).length,

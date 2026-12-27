@@ -72,6 +72,9 @@ async function main(args) {
     `At premium ${r.premium} and strike ${r.strike}, ${r.misses} unprotected sales and ${r.protectedMisses} protected sales fell below ${r.budget} VUSD.`,
   );
   console.log(
+    `If consent stays withdrawn but an outside sale is legal, ${r.revokedMisses}/${r.count} sales net of the premium fall below ${r.budget}.`,
+  );
+  console.log(
     `Market total ${r.marketTotal.toFixed(2)}, protected ${r.protectedTotal.toFixed(2)}. ` +
       `Gross difference ${r.payout.toFixed(2)} less premiums ${r.premiums.toFixed(2)} = ${r.net.toFixed(2)} VUSD. ` +
       `Sample break-even premium ${r.breakEvenPremium.toFixed(4)}.`,
@@ -80,6 +83,10 @@ async function main(args) {
     `Immediate sale ${r.immediateTotal.toFixed(2)}, partial sale ${r.partialTotal.toFixed(2)}. ` +
       `Put vs. selling today ${(r.protectedTotal - r.immediateTotal).toFixed(2)} VUSD. Put ahead in ${r.beatImmediate} of ${r.count} weeks.`,
   );
+  console.log(
+    `Friday to Sunday, same seven-day premium. Minimum market sale ${r.weekends.min.toFixed(2)} VUSD. ${r.weekends.misses}/${r.count} shortfalls without the put. ` +
+      `Put vs. selling today ${(r.weekends.protectedTotal - r.immediateTotal).toFixed(2)} VUSD, ahead in ${r.weekends.beatImmediate} weeks.`,
+  );
   console.table(
     [2, 4, 5, 6, 10, 11].map((premium) => {
       const s = analyze(data, premium);
@@ -87,6 +94,7 @@ async function main(args) {
         premium,
         floor: s.floor,
         protectedMisses: s.protectedMisses,
+        revokedMisses: s.revokedMisses,
         above: s.above,
         below: s.below,
         tied: s.tied,
@@ -102,8 +110,11 @@ async function main(args) {
         end: w.end,
         startAvg: w.startAvg.toFixed(7),
         endAvg: w.endAvg.toFixed(7),
+        sunday: w.sunday.toFixed(2),
+        sundayWithPut: w.sundayProtected.toFixed(2),
         market: w.market.toFixed(2),
         protected: w.protected.toFixed(2),
+        externalAfterDenial: w.externalSale.toFixed(2),
         exercise: w.exercise,
         holderDelta: w.delta.toFixed(2),
         writerNet: w.writerNet.toFixed(2),

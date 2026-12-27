@@ -6,7 +6,7 @@
 
 An inventory desk owns a transferable token. Selling on Friday at 120 covers its Monday payment and gives up the upside. A limit order may never fill. Borrowing leaves the price exposure and adds debt.
 
-The option writer locks 120 VUSD on Soroban and collects 4 for a seven-day put. If VSTK falls to 96 on Sunday, exercising leaves **116 after premium, 20 more than a market sale**. At 144, selling on the market instead leaves 140. The writer accepts an effective acquisition cost of 116 and bears a loss of 20 at 96. These figures exclude fees.
+The option writer locks 120 VUSD on Soroban and collects 4 for a seven-day put. In a hypothetical Sunday stress test at 96, exercising leaves **116 after premium, 20 more than a market sale**. At 144, selling on the market instead leaves 140. The writer wants inventory at an effective cost of 116. They earn 4 if the put expires unused and lose 20 if assigned at 96. These figures exclude fees.
 
 ## The same ticket, before and after consent
 
@@ -20,12 +20,12 @@ A vault’s ability to receive a token cannot tell us whether the issuer approve
 
 ## Would anyone pay?
 
-A [Nasdaq-100 tracker launched on Stellar](https://centrifuge.io/blog/jqqq-janushenderson-nasdaq). A separate fund, [Global X QTR, page 5](https://assets.ctfassets.net/9gigg57dwmx9/funds-documents-qtr-prospectus-regulatory-q3-complete-c5d4d704b5/ec772c814ba54b1fd8c1341006fcc1f6/Q3-Complete-Holdings_QTR.pdf#page=5), reported a combined $146,808 cost for Nasdaq-100 puts. Neither product is integrated with Vela.
+A [Nasdaq-100 tracker launched on Stellar](https://centrifuge.io/blog/jqqq-janushenderson-nasdaq). A separate fund, [Global X QTR, page 5](https://assets.ctfassets.net/9gigg57dwmx9/funds-documents-qtr-prospectus-regulatory-q3-complete-c5d4d704b5/ec772c814ba54b1fd8c1341006fcc1f6/Q3-Complete-Holdings_QTR.pdf#page=5), reported a combined $146,808 cost for Nasdaq-100 puts. On the other side of the market, [WisdomTree WTPI, page 226](https://www.sec.gov/Archives/edgar/data/1350487/000121465926013880/wtt83126ncsr.htm#T134) reported 7,013 written puts on an S&P 500 ETF. The funds use different strategies, terms and assets. None is integrated with Vela or has quoted this put.
 
-We applied 25 weekly XLM/USDC changes on Stellar to a hypothetical lot. At 4 the put covered three shortfalls but trailed an immediate sale by 34.32 VUSD in aggregate. It beat waiting to sell in 12 weeks and lost in 13. At a premium of 5 all three shortfalls stayed covered and the writer gained 5.68 over the sample before expenses. A pilot needs an issuer willing to approve the trade and custody, plus executable bids and asks for identical terms. We have no such commitments.
+We applied 25 XLM/USDC moves on Stellar to a hypothetical 120 lot. All 25 Sunday sales covered 110 without a put. Over the full Friday-to-Friday week, the put at 4 covered three shortfalls but trailed an immediate sale by 34.32 VUSD in aggregate. It beat waiting to sell in 12 weeks and lost in 13. If approval never returned and an outside sale remained legal, 11 of 25 would miss 110 after the premium. With approval at a premium of 5, all three shortfalls stayed covered and the writer gained just 0.23 per lot on average before expenses. A pilot needs an issuer willing to approve the trade and custody, plus executable bids and asks for identical terms. We have no such commitments.
 
 ## Verify the build
 
-With Node.js 24 run `npm ci` and `npm run replay`. Open http://127.0.0.1:3000/#proof/consent and choose **Verify 15 transactions**. Run `npm run verify:consent` for a deeper live check. The 1:58 English demo shows the payoff at 0:00, the signed refusal at 0:11, the live receipt check at 1:12 and the market study at 1:28. The README covers clean WASM builds and offline evidence.
+With Node.js 24 run `npm ci` and `npm run replay`. Open http://127.0.0.1:3000/#proof/consent and choose **Verify 15 transactions**. Run `npm run verify:consent` for a deeper live check. The 1:58 English demo shows the payoff at 0:00, the signed refusal at 0:04, the writer funding the offer at 0:33, the live receipt check at 1:12 and the market study at 1:28. The README covers clean WASM builds and offline evidence.
 
 VSTK and VUSD are fictional test assets. The browser uses simulated counterparties, prices and a seven-day example. The local clock exercises one second before expiry. The signed test used disposable roles and 115 seconds from funding to expiry. A price feed is needed for local quotes only. If consent stays withdrawn the right can lapse with the premium lost. A restricted writer may wait indefinitely. Roster Finance inspired the funded trade. We built our own Soroban implementation and interface. No live market, issuer integration or production security claim.

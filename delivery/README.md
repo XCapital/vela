@@ -1,6 +1,6 @@
 # Vela Delivery
 
-**Featured deployment.** Build with the `consent` feature to require [ticket-specific approval](src/consent.rs) at purchase and exercise. The unflagged build preserves the earlier [transfer control](../docs/ISSUER.md). See the [Testnet comparison](../docs/CONSENT.md).
+**Featured deployment.** The default build enables `consent` and requires [ticket-specific approval](src/consent.rs) at purchase and exercise. Only an explicit `--no-default-features` build preserves the earlier [transfer control](../docs/ISSUER.md). See the [Testnet comparison](../docs/CONSENT.md).
 
 The issuer in this run is VSTK’s current Stellar Asset Contract administrator. Only the current admin may call `decide` for a live Open or Sold ticket. The authorized arguments bind ID, buyer, approval, writer, quantity, strike, premium and expiry. A change to a different admin makes the saved approval insufficient. A denial never returns a paid premium. If the buyer cannot exercise before expiry, the writer can reclaim the strike. After exercise, neither a decision nor a reclaim can undo the payment or change the beneficiary. Stellar transfer rules still apply.
 
@@ -33,13 +33,14 @@ An unsold ask may be cancelled by its writer before expiry. Unexercised lots in 
 ## Reproduce from the repository root
 
 ```sh
-stellar contract build --locked --package vela-delivery --features consent --out-dir target/consent
+stellar contract build --locked --package vela-delivery --no-default-features --out-dir target/control
+stellar contract build --locked --package vela-delivery --out-dir target/consent
 stellar contract build --locked --package vela-delivery
 cargo build --locked -p delivery-tests --bin vela-check
 cargo test --locked -p delivery-tests
 target/debug/vela-check 1 120 4 7
 ```
 
-The runner takes whole-unit quantity, total strike, total premium and optional duration in days. It executes the release WASM with simulated signers and local Stellar Asset Contracts. It checks both replay attempts, advances the host ledger clock one second past expiry, and verifies the claim. It revokes and restores the holder, contract and writer permissions in sequence. The runner also checks an exercise refusal before reapproval and a separate lapse with consent withdrawn. See the [consent tests](../delivery-tests/src/consent.rs). It never removes a trustline or submits transactions.
+The runner takes whole-unit quantity, total strike, total premium and optional duration in days. It executes the release WASM with simulated signers and local Stellar Asset Contracts. It checks both replay attempts, advances the host ledger clock one second past expiry, and verifies the claim. It revokes and restores the holder, contract and writer permissions in sequence. The runner also checks an exercise refusal before reapproval and confirms that an unused right returns the same strike with consent withdrawn or intact. It separately cancels an unsold offer and verifies that all balances return to their starting values. See the [consent tests](../delivery-tests/src/consent.rs). It never removes a trustline or submits transactions.
 
 The [tests](../delivery-tests/src/tests.rs) separately cover a classic writer account without a base trustline, issuer restrictions and recovery, failed settlement rollback, multiple writers, replay, authorization and expiry boundaries. The missing-trustline test uses an issuer account for quote funding so that only the underlying trustline is absent. A separate test uses a revocable asset to verify collection after the issuer restores authorization.
