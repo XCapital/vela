@@ -76,6 +76,10 @@ async function main(args) {
       `Gross difference ${r.payout.toFixed(2)} less premiums ${r.premiums.toFixed(2)} = ${r.net.toFixed(2)} VUSD. ` +
       `Sample break-even premium ${r.breakEvenPremium.toFixed(4)}.`,
   );
+  console.log(
+    `Immediate sale ${r.immediateTotal.toFixed(2)}, partial sale ${r.partialTotal.toFixed(2)}. ` +
+      `Put vs. selling today ${(r.protectedTotal - r.immediateTotal).toFixed(2)} VUSD. Put ahead in ${r.beatImmediate} of ${r.count} weeks.`,
+  );
   console.table(
     [2, 4, 5, 6, 10, 11].map((premium) => {
       const s = analyze(data, premium);

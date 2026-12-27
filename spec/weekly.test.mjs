@@ -33,12 +33,18 @@ test("all adjacent UTC Fridays reset one lot to 120 without rounding each week",
     assert.equal(w.endAvg, Number(end.avg));
     near(w.market, (120 * w.endAvg) / w.startAvg);
     near(w.protected, Math.max(w.market, 120) - 4);
+    near(w.partial, 110 + w.market / 12);
+    assert.ok(w.partial >= 110);
     near(w.delta, w.protected - w.market);
     near(w.writerNet, 4 - Math.max(0, 120 - w.market));
     assert.equal(w.exercise, w.market < 120);
   }
   near(r.marketTotal, 2946.3580614737975);
   near(r.protectedTotal, 2965.6828269164632);
+  near(r.immediateTotal, 3000);
+  near(r.partialTotal, 2995.52983845615);
+  near(r.protectedTotal - r.immediateTotal, -34.3171730835368);
+  assert.deepEqual([r.beatImmediate, r.beatPartial], [4, 4]);
   near(r.payout, 119.3247654426657);
   assert.equal(r.premiums, 100);
   near(r.net, r.protectedTotal - r.marketTotal);
@@ -75,6 +81,12 @@ test("the premium is paid every week, including lapses, and reverses the writer 
     assert.equal(r.premiums, 25 * p);
     assert.equal(r.payout, base.payout);
     assert.equal(r.marketTotal, base.marketTotal);
+    assert.equal(r.immediateTotal, 3000);
+    assert.equal(r.partialTotal, base.partialTotal);
+    assert.equal(
+      r.beatImmediate,
+      r.weeks.filter((w) => w.protected > 120).length,
+    );
     near(r.writerNet, -r.net);
     near(r.net, base.net + 25 * (4 - p));
     for (const [i, w] of r.weeks.entries()) {

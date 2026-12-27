@@ -1847,6 +1847,7 @@ html {
   color: #223bae;
 }
 .samples p,
+.alternatives p,
 .budget p,
 .method p {
   color: #485467;
@@ -1870,6 +1871,33 @@ html {
 }
 .risk-pair > div:last-child strong {
   color: var(--green);
+}
+.risk-pair.riskier > div:last-child strong {
+  color: #aa391d;
+}
+.alternatives {
+  margin-bottom: 22px;
+}
+.outcomes {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  border-bottom: 1px solid var(--line);
+  padding: 21px 0;
+  gap: 16px;
+}
+.outcomes strong {
+  display: block;
+  margin-top: 6px;
+  font: 730 clamp(19px, 2vw, 26px)/1.2 Manrope;
+  letter-spacing: -0.035em;
+}
+.alternatives .now-comparison {
+  color: var(--ink);
+}
+@media (max-width: 700px) {
+  .outcomes {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
 }
 .risk-pair span {
   font-size: 13px;

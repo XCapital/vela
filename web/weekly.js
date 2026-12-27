@@ -54,6 +54,9 @@
           startAvg: prior.units / 1e7,
           endAvg: units / 1e7,
           market,
+          // Hypothetical divisible lot. Fund the bill immediately, then sell
+          // only the remaining fraction at the end of the example.
+          partial: budget + market * ((strike - budget) / strike),
           protected: proceeds,
           delta,
           writerNet: -delta,
@@ -84,6 +87,10 @@
       below: weeks.filter((w) => w.delta < 0).length,
       tied: weeks.filter((w) => w.delta === 0).length,
       exercises: weeks.filter((w) => w.exercise).length,
+      immediateTotal: count * strike,
+      partialTotal: weeks.reduce((s, w) => s + w.partial, 0),
+      beatImmediate: weeks.filter((w) => w.protected > strike).length,
+      beatPartial: weeks.filter((w) => w.protected > w.partial).length,
       marketTotal: weeks.reduce((s, w) => s + w.market, 0),
       protectedTotal: weeks.reduce((s, w) => s + w.protected, 0),
       payout,
