@@ -1,31 +1,31 @@
 # Vela | Protected Exit
 
-**Keep the upside. Lock a sale price without borrowing.** A cash-secured put on Stellar lets an eligible holder sell a whole lot before expiry. The issuer can stop that specific sale. If the sale is approved but the writer cannot yet receive the token, the vault pays the holder and reserves the lot for the writer.
+**When a token falls from 120 to 96, an approved sale through Vela nets 116.** A cash-secured put on Stellar gives a desk the right to sell a whole lot before expiry without borrowing. The issuer can block this specific sale. If the trade is approved and the writer cannot yet receive the token, the vault pays the eligible holder and reserves the lot for that writer.
 
 ## A desk needs 110 by Monday
 
-Sell today at 120 and the bill is covered, but the upside is gone. A limit order may never fill. Borrowing leaves the price exposure and adds debt.
+An inventory desk owns a transferable token. Selling on Friday at 120 covers its Monday payment and gives up the upside. A limit order may never fill. Borrowing leaves the price exposure and adds debt.
 
-With Vela, an inventory buyer locks 120 VUSD on Soroban and collects 4. If one VSTK falls to 96, exercising leaves **116 after premium, 20 more than a market sale**. At 144, selling on the market leaves 140. The writer is willing to acquire the lot at an effective 116. At 96 the writer bears the 20 loss. These examples exclude fees.
+The option writer locks 120 VUSD on Soroban and collects 4 for a seven-day put. If VSTK falls to 96 on Sunday, exercising leaves **116 after premium, 20 more than a market sale**. At 144, selling on the market instead leaves 140. The writer accepts an effective acquisition cost of 116 and bears a loss of 20 at 96. These figures exclude fees.
 
 ## The same ticket, before and after consent
 
-The underlying Stellar Asset Contract administrator approves a specific buyer, writer and set of terms. Vela checks this decision before charging the premium and again before exercise. Stellar still enforces the actual transfers. Here is what happened with both trustlines open and the writer’s VSTK authorization suspended.
+A vault’s ability to receive a token cannot tell us whether the issuer approves this particular sale. Vela asks the underlying Stellar Asset Contract administrator to authorize the buyer, writer and terms. Vela checks this decision before charging the premium and again before exercise. Stellar still enforces the actual transfers. Here is what happened with both trustlines open and the writer’s VSTK authorization suspended.
 
 1. The admin withdrew consent. A [signed exercise failed](https://horizon-testnet.stellar.org/transactions/f566d14f4899784ec85ece2667e833dd77e9ff6088dc1bc39ca17669fdb1b1a0). The holder kept the lot. The full 120 stayed locked. The attempt cost a Testnet fee.
 2. The admin approved the same sale again. Ten seconds after the refusal, the [holder received 120](https://horizon-testnet.stellar.org/transactions/f257f0ae77b3b3da874f666ce669276dbbb0e279f005a7c7126b20c1741ed60d) against 1 VSTK in one invocation. The writer remained restricted.
 3. The issuer restored the writer’s authorization after expiry. The holder [triggered delivery](https://horizon-testnet.stellar.org/transactions/c82fdb7ca915740ab117793b30e553a8c6c3dd4c58eb6078bf4256ec420fc360) 15 seconds after expiry. Only the original writer received VSTK. Both reserves reached zero. A second claim failed in simulation.
 
-**Testnet contract** `CDWN5DBJW5JF764U5H5DUZ33TS5CI6QD7Z6E2JZD2Q3GIMJCZBZCK6CL`
+[Testnet deployment](https://horizon-testnet.stellar.org/transactions/691c323c667a37a86aada5f369b060e6793e00de7802e989835c592647dcb724) `CDWN5DBJW5JF764U5H5DUZ33TS5CI6QD7Z6E2JZD2Q3GIMJCZBZCK6CL`
 
 ## Would anyone pay?
 
 A [Nasdaq-100 tracker launched on Stellar](https://centrifuge.io/blog/jqqq-janushenderson-nasdaq). A separate fund, [Global X QTR, page 5](https://assets.ctfassets.net/9gigg57dwmx9/funds-documents-qtr-prospectus-regulatory-q3-complete-c5d4d704b5/ec772c814ba54b1fd8c1341006fcc1f6/Q3-Complete-Holdings_QTR.pdf#page=5), reported a combined $146,808 cost for Nasdaq-100 puts. Neither product is integrated with Vela.
 
-Our Market study applies 25 weekly XLM/USDC changes from Stellar to a hypothetical lot. A 4 premium covered three budget shortfalls but hurt the holder in 13 weeks. At 5 the writer’s aggregate result turned positive. A pilot needs an issuer willing to approve the trade and custody, plus executable bids and asks for identical terms. We have no such commitments.
+We applied 25 weekly XLM/USDC changes on Stellar to a hypothetical lot. At 4 the put covered three shortfalls but trailed an immediate sale by 34.32 VUSD in aggregate. It beat waiting to sell in 12 weeks and lost in 13. At a premium of 5 all three shortfalls stayed covered and the writer gained 5.68 over the sample before expenses. A pilot needs an issuer willing to approve the trade and custody, plus executable bids and asks for identical terms. We have no such commitments.
 
 ## Verify the build
 
-With Node.js 24 run `npm ci` and `npm run replay`. Open http://127.0.0.1:3000/#proof/consent and choose **Verify 15 transactions**. Run `npm run verify:consent` for a deeper live check. The English demo shows the trade at 0:00, consent at 0:43, Testnet receipts at 1:09 and the market study at 1:28. The README covers clean WASM builds and offline evidence.
+With Node.js 24 run `npm ci` and `npm run replay`. Open http://127.0.0.1:3000/#proof/consent and choose **Verify 15 transactions**. Run `npm run verify:consent` for a deeper live check. The 1:58 English demo shows the payoff at 0:00, the signed refusal at 0:11, the live receipt check at 1:12 and the market study at 1:28. The README covers clean WASM builds and offline evidence.
 
-VSTK and VUSD are fictional test assets. The browser uses simulated counterparties, prices and a seven-day example. The signed test used disposable roles and 115 seconds from funding to expiry. A price feed is needed for local quotes only. If consent stays withdrawn the right can lapse with the premium lost. A restricted writer may wait indefinitely. Roster Finance inspired the funded trade. All contracts, interface and receipts are our own. No live market, issuer integration or production security claim.
+VSTK and VUSD are fictional test assets. The browser uses simulated counterparties, prices and a seven-day example. The local clock exercises one second before expiry. The signed test used disposable roles and 115 seconds from funding to expiry. A price feed is needed for local quotes only. If consent stays withdrawn the right can lapse with the premium lost. A restricted writer may wait indefinitely. Roster Finance inspired the funded trade. We built our own Soroban implementation and interface. No live market, issuer integration or production security claim.

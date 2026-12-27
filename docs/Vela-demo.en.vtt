@@ -1,13 +1,19 @@
 WEBVTT
 
-00:00:00.000 --> 00:00:05.500
-It’s Friday. You own a token worth 120. By Sunday, it’s worth 96.
+00:00:00.000 --> 00:00:03.500
+Your token drops from 120 to 96.
 
-00:00:05.500 --> 00:00:11.800
-With Vela, you’ve paid 4 on Friday for the right to sell at 120.
+00:00:03.500 --> 00:00:07.700
+With Vela, an approved sale nets you 116.
 
-00:00:11.800 --> 00:00:19.450
-That leaves you 116 after the premium. 20 more than selling at Sunday’s price.
+00:00:07.700 --> 00:00:10.550
+That’s 20 more, after the premium.
+
+00:00:10.550 --> 00:00:14.600
+On Stellar, the issuer can stop this trade.
+
+00:00:14.600 --> 00:00:19.450
+With consent, you can get paid while the writer waits for delivery.
 
 00:00:19.450 --> 00:00:24.850
 Your desk needs 110 by Monday. Selling now would cover the bill.
@@ -51,26 +57,29 @@ Ten seconds later, with consent restored, the same contract paid the holder.
 00:01:21.200 --> 00:01:24.150
 Fifteen seconds after expiry, the writer received the token.
 
-00:01:24.150 --> 00:01:27.650
+00:01:24.150 --> 00:01:27.700
 A second claim was rejected in simulation.
 
-00:01:27.650 --> 00:01:30.300
-Would you pay 4?
+00:01:27.700 --> 00:01:33.750
+Would you pay 4? We tested 25 weekly price moves from Stellar.
 
-00:01:30.300 --> 00:01:34.350
-We applied 25 weekly price moves from Stellar to our test trade.
+00:01:33.750 --> 00:01:36.100
+The put covered three shortfalls.
 
-00:01:34.350 --> 00:01:40.900
-Protection covered three shortfalls. It also left the holder worse off in 13 weeks.
+00:01:36.100 --> 00:01:39.900
+But it cost more than it saved in 13 weeks.
 
-00:01:40.900 --> 00:01:43.350
-At 4, the writer lost money overall.
+00:01:39.900 --> 00:01:44.500
+Selling today beat the put overall, but gave up all the upside.
 
-00:01:43.350 --> 00:01:48.400
-At 5, the result flipped. These are scenarios. We still need real quotes.
+00:01:44.500 --> 00:01:48.650
+At 4, the writer lost money. At 5, they gained.
 
-00:01:48.400 --> 00:01:51.200
+00:01:48.650 --> 00:01:50.950
+We still need real quotes.
+
+00:01:50.950 --> 00:01:54.150
 Open Testnet proof to check the refusal,
 
-00:01:51.200 --> 00:01:55.000
+00:01:54.150 --> 00:01:58.000
 the payment, and the final delivery for yourself.

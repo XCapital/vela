@@ -17,6 +17,19 @@ Each Friday starts a new example with one VSTK worth 120 VUSD. The 110 VUSD bill
 
 The three dated rows show every shortfall. In the worst week, the Friday averages were 0.1271991 and 0.1092239 USDC per XLM. Scaling the change to 120 gives `120 × 0.1092239 / 0.1271991 = 103.04` VUSD rounded. A smaller decline can leave the holder worse off even with exercise. On 10–17 July the benchmark was 116.45 and the protected sale returned 116.00.
 
+## Would selling now have been better?
+
+Yes, in total at the assumed premium of 4. This separate Friday-to-Friday comparison uses all 25 lots. The weekend example in the demo illustrates a different decision inside a seven-day term.
+
+| Holder’s choice | Total VUSD | Weeks below 110 | Exposure retained after Friday |
+|---|---:|---:|---|
+| Sell immediately | 3,000.00 | 0 | None |
+| Sell enough to raise 110 now | 2,995.53 | 0 | 1/12 of the lot |
+| Wait for the next Friday | 2,946.36 | 3 | Whole lot |
+| Keep the lot with a put at 4 | 2,965.68 | 0 | Whole lot with conditional downside protection |
+
+Selling 11/12 of a divisible token at 120 raises 110. Selling the remaining 1/12 at M makes total proceeds `110 + M / 12`. This assumes fractional sale is available, no interest on cash and no fees. The protected strategy beat an immediate sale in only 4 weeks. It trailed the immediate sale by 34.32 and the partial sale by 29.85 in total. The benefit for an inventory desk is keeping all the upside beyond the premium, subject to permission to sell. For a fixed payment with no flexibility, selling today removes the risk of losing authorization.
+
 ## How much does the premium matter?
 
 Each extra 1 VUSD of premium moves 25 VUSD from the holder to the writer across this sample. Gross exercise value totaled 119.32 VUSD across 20 weeks. The default premiums totaled 100 VUSD across 25. At 5 per week the holder still met the budget every time, but the writer came out ahead.

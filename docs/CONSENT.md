@@ -2,7 +2,11 @@
 
 **Yes. On 26 December 2026, a signed exercise failed on Stellar Testnet after the administrator withdrew consent.** The holder kept the token, the contract kept the strike and the writer kept the premium. When the administrator approved the same ticket again, a fresh exercise paid 120 VUSD even though the writer still could not receive VSTK.
 
-[Contract][vault] · [Transactions and balances](../evidence/consent.json) · [Raw XDR and diagnostics](../evidence/consent-archive.json) · [Deployed WASM](../evidence/consent.wasm)
+[Signed deployment][deploy] · [Contract explorer][vault] · [Transactions and balances](../evidence/consent.json) · [Raw XDR and diagnostics](../evidence/consent-archive.json) · [Deployed WASM](../evidence/consent.wasm)
+
+**Testnet contract** `CDWN5DBJW5JF764U5H5DUZ33TS5CI6QD7Z6E2JZD2Q3GIMJCZBZCK6CL`
+
+**WASM SHA-256** `fcdbd494c987ecf0b32422b5e5ec7d0a43d455d8291bc0d2d766fe27f15106ef`
 
 ## Two permissions control different actions
 

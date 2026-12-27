@@ -2,9 +2,9 @@
 
 ## 1. Vela
 
-Imagine a trading desk that already owns a token and needs cash next Friday. Can it keep the potential gain over the weekend and line up a buyer today?
+It’s Friday. A trading desk owns a token worth 120 VUSD and needs 110 by Monday. Could it line up a buyer today and still benefit if the price rises?
 
-Vela lets a buyer fund that offer on Stellar. A sale still needs the issuer’s consent. The team ran the test with fictional VSTK and VUSD assets.
+On Friday the desk pays 4 VUSD for a seven-day put. If the price drops to 96 on Sunday, the desk can exercise with issuer consent. VSTK and VUSD are fictional test assets.
 
 ### Sources
 
@@ -14,14 +14,16 @@ Vela lets a buyer fund that offer on Stellar. A sale still needs the issuer’s 
 
 ## 2. A weekend drop from 120 to 96 VUSD
 
-The desk can sell now at 120 and cover its 110 VUSD bill. If it waits and the token falls to 96, the desk is 14 short.
+Selling on Friday would cover the 110 VUSD bill but give up the weekend’s gains. At Sunday’s price of 96 the desk would be 14 short.
 
-With an approved sale, the put leaves 116 VUSD after the 4 premium, enough to cover the bill with 6 to spare. At 144, a market sale leaves 140 after the premium. Both examples exclude fees.
+The desk exercises the seven-day put on Sunday with the issuer’s consent. The 120 sale leaves 116 VUSD after Friday’s 4 premium and 6 after the bill. At 144, selling on the market instead would leave 140 after the premium. Both examples exclude fees.
 
-These are illustrative prices. The holder must exercise before expiry. The Soroban contract never reads the scenario price.
+Friday and Sunday illustrate the selling decision. The local Rust test advances a virtual clock to one second before expiry. The separate Stellar Testnet run spans 115 seconds from funding to expiry. Neither test relies on an actual weekend or a market price at exercise.
 
 ### Sources
 
+- [Local clock and exercise](../delivery-tests/src/bin/vela-check.rs#L85-L88)
+- [Separate Testnet timestamps](CONSENT.md#ticket-1-in-ledger-order)
 - [Vela’s weekend example](MARKET.md)
 - [Demo quote and seven-day term](QUOTES.md)
 - [Options Industry Council on protective puts](https://www.optionseducation.org/strategies/all-strategies/protective-put-married-put)
@@ -79,16 +81,21 @@ Exercise closed at 15:41:35. A read five seconds later showed one token still du
 - [6,455,209. Writer authorization restored](https://horizon-testnet.stellar.org/transactions/7ee707b22f966dd58bc818f3be50a0a7a4546d0a72e2632936f58aa13040bf9a)
 - [6,455,210. Delivery](https://horizon-testnet.stellar.org/transactions/c82fdb7ca915740ab117793b30e553a8c6c3dd4c58eb6078bf4256ec420fc360)
 
-## 6. Would the desk cover a 110 VUSD bill?
+## 6. Could the desk cover 110 VUSD each Friday?
 
-Open Market study in Vela. This is a separate illustration. Each week starts with a new lot worth 120 VUSD. Historical XLM/USDC changes on Stellar supply the size of the price moves. They say nothing about actual VSTK prices or demand.
+Open Market study for a separate experiment. Each Friday starts a new example with one lot worth 120 VUSD and a 110 VUSD bill due the following Friday. We used 25 consecutive Friday-to-Friday changes in XLM/USDC on Stellar.
 
-At a premium of 4, protection helped in 12 weeks and hurt in 13. In the worst week, a market sale returned 103.04 VUSD and exercise netted 116.
+With a weekly premium of 4, protection helped in 12 weeks and hurt in 13 compared with waiting to sell at market. The worst market sale returned 103.04 VUSD. Exercising netted 116.
 
-Raise the premium from 4 to 5. All 25 sales still cover the bill. The extra 25 VUSD in premiums changes the writer’s combined result from a loss of 19.32 to a gain of 5.68. These are hypothetical quotes before fees and funding costs.
+Selling immediately in all 25 examples would have yielded 3,000 VUSD, or 34.32 more than the protected sales. It would also have given up all subsequent gains. The put beat selling immediately in only four weeks.
+
+Raise the weekly premium to 5. All 25 protected sales still cover the bill. Relative to waiting and selling at market, the desk gives up 5.68 VUSD in total and the writer gains 5.68 before fees and funding costs.
+
+Global X QTR reported a cost of $146,808 for Nasdaq-100 puts on 31 July 2026. A fund paid to hedge that index. We still need evidence that holders and writers would trade through Vela. The XLM scenarios cannot establish demand or a fair premium.
 
 ### Sources
 
+- [Global X QTR, Schedule of Investments, 31 July 2026, page 5](https://assets.ctfassets.net/9gigg57dwmx9/funds-documents-qtr-prospectus-regulatory-q3-complete-c5d4d704b5/ec772c814ba54b1fd8c1341006fcc1f6/Q3-Complete-Holdings_QTR.pdf#page=5)
 - [Method, dates and sensitivity table](WEEKLY.md)
 - [182 daily averages](../evidence/weekly.json)
 - [Calculation](../web/weekly.js)

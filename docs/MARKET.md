@@ -1,15 +1,18 @@
-# A desk needs 110 VUSD next Friday. Why wait to sell?
+# A desk needs 110 VUSD by Monday. Why wait to sell?
 
-**If the bill is all that matters, sell now for 120.** That covers the bill with 10 to spare, costs no premium and removes the risk of losing permission to sell later. A desk might still want a week of exposure to an equity tracker. What would it pay to keep the upside while arranging a buyer for the whole lot?
+**If the bill is all that matters, sell now for 120.** That covers the bill with 10 to spare, costs no premium and removes the risk of losing permission to sell later. The narrower case is an inventory desk holding a transferable tracker. It wants to retain the whole position through a weekend event, has a fallback for Monday and can pay for a downside limit if the sale stays authorized. Its question on Friday is what it would pay to keep the upside while arranging a buyer for the lot.
 
-Consider one VSTK and a [seven-day put](QUOTES.md). The writer commits 120 VUSD up front. The holder pays 4 for the right to sell that token for 120 before expiry. At a market price of 96, an unprotected sale leaves a shortfall of 14. Exercising nets 116, leaving 6 after the bill. At 144, selling on the market instead nets 140, or 20 more than selling today.
+Consider one VSTK and a [seven-day put](QUOTES.md). The writer commits 120 VUSD up front. The holder pays 4 for the right to sell that token for 120 before expiry. At a Sunday market price of 96, an unprotected sale leaves a shortfall of 14. Exercising nets 116, leaving 6 after the bill. At 144, selling on the market instead nets 140, or 20 more than selling today.
 
 | Decision today | Later price of 96 | Later price of 120 | Later price of 144 |
 |---|---:|---:|---:|
 | Sell immediately | 120 | 120 | 120 |
+| Sell 11/12 immediately, then sell the rest | 118 | 120 | 122 |
 | Wait and sell on the market | 96 | 120 | 144 |
 | Buy the put and take the better sale price, net of premium | 116 | 116 | 140 |
 | Writer’s premium less any loss on the acquired token | −20 | +4 | +4 |
+
+If the asset is divisible, selling 11/12 immediately raises the 110 and leaves 1/12 exposed to price changes. At 144 that gives 122. The put preserves the full position and leaves 140. A desk that wants only cash has little reason to pay a premium. A restricted fund that forbids sale or vault custody is outside this use case.
 
 These are hypothetical proceeds before fees. The example assumes a market at the stated price, timely action before expiry and permission to complete each sale. The holder must initiate exercise and deliver the token. At 118, exercise still beats selling at 118 because the holder has already paid the premium. The combined strategy trails an unprotected sale by 2.
 
@@ -21,7 +24,7 @@ An inventory buyer willing to own a token at a net cost of 116 might accept 4 to
 
 In a world with just two outcomes, 96 and 144, the put adds 24 before premium only in the first. Both parties break even relative to the later market at a one-in-six chance of 96, ignoring costs. This threshold gives no estimate of the actual probability. Custody costs, adverse selection and funding can make the deal unattractive to the writer.
 
-In [25 modeled weeks](WEEKLY.md) using historical Stellar XLM/USDC changes, three unprotected sales missed the bill. All 25 protected sales covered it, yet the premium left the holder worse off in 13 weeks. At a premium of 4 the writer lost 19.32 VUSD across the sample. At 5 the writer gained 5.68 VUSD. The 25 examples illustrate price sensitivity. The model uses hypothetical premiums and executes no trades.
+In a separate [25-week study](WEEKLY.md) from Friday to Friday using historical Stellar XLM/USDC changes, three unprotected sales missed the bill. All 25 protected sales covered it, yet the premium left the holder worse off in 13 weeks. At a premium of 4 the writer lost 19.32 VUSD across the sample. At 5 the writer gained 5.68 VUSD. Selling the whole lot immediately beat the put at 4 by 34.32 VUSD across the sample. Even selling 11/12 up front beat it by 29.85. The 25 examples illustrate price sensitivity. The model uses hypothetical premiums and executes no trades.
 
 ## What real markets tell us
 
@@ -34,7 +37,7 @@ VSTK and VUSD are test assets with no claim on these products or on dollars. Vel
 ## What would justify a pilot?
 
 1. Ask an issuer to review the option, both beneficial owners, vault custody, pricing rules and treatment of later restrictions. A restricted writer may wait indefinitely. Stop if the issuer cannot approve these terms and a recovery process.
-2. Collect independent, time-stamped premium bids from holders and asks from inventory buyers for identical lots and expiries. Include immediate sale and a resting bid in the choice. Record refusals. Stop if prices never overlap.
+2. Ask inventory desks to choose between an immediate sale, partial sale, waiting or buying a put. Holders state the most they would pay for a seven-day, 120-strike lot. Separately ask writers for their lowest binding premium and for a resting bid. Give both the same restrictions, funding cost and recovery delay. Record refusals and timestamps. Stop if the bid and ask never overlap after costs or if everyone chooses the simpler sale. A price of 5 is a question for the pilot, not an offer.
 3. Rehearse on Testnet. Measure failed sales, amounts reserved and time from authorization to delivery. Stop on any payment without the lot, wrong recipient or duplicate release. Real funds would require legal and security review.
 
 [holdings]: https://assets.ctfassets.net/9gigg57dwmx9/funds-documents-qtr-prospectus-regulatory-q3-complete-c5d4d704b5/ec772c814ba54b1fd8c1341006fcc1f6/Q3-Complete-Holdings_QTR.pdf#page=5
