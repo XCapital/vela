@@ -1,10 +1,12 @@
 # Vela | Protected Exit
 
-**Keep the upside on a token you already own. Arrange a funded buyer before the price falls.** Vela is for an inventory desk that can sell into an approved vault, wants to hold through an event and has backup cash. On Friday the writer locks 120 VUSD. The desk pays 4 for a seven-day put. In a Sunday stress test at 96, an approved sale at 120 leaves **116 after premium, 20 more than selling at 96** before fees.
+**Keep the whole position through a price swing. Arrange a funded exit before it happens.** A trading desk owns a transferable token, has backup cash and wants to keep the upside. An option writer locks 120 VUSD. The desk pays 4 for the right to sell at 120 within seven days. In a stress test at 96, an approved sale nets **116 after premium, 20 more than selling at 96** before fees. VSTK and VUSD are fictional Testnet assets.
 
 **Can the issuer stop the sale?** Yes. Stellar Testnet recorded a [failed exercise](https://horizon-testnet.stellar.org/transactions/f566d14f4899784ec85ece2667e833dd77e9ff6088dc1bc39ca17669fdb1b1a0) with all 120 still locked. Ten seconds later, the same contract [paid the holder](https://horizon-testnet.stellar.org/transactions/f257f0ae77b3b3da874f666ce669276dbbb0e279f005a7c7126b20c1741ed60d) with renewed consent while the writer still could not receive the token. Only that writer [received it after expiry](https://horizon-testnet.stellar.org/transactions/c82fdb7ca915740ab117793b30e553a8c6c3dd4c58eb6078bf4256ec420fc360).
 
 [Watch the 1:58 demo](docs/Vela-demo.mp4) · [English captions](docs/Vela-demo.en.vtt) · [Seven slides](docs/Vela-pitch.pdf) · [Speaker notes](docs/Speaker-notes.md) · [Read the evidence](docs/CONSENT.md) · [Inspect the contract](delivery/src/consent.rs) · [Study both sides](docs/MARKET.md)
+
+**Check the result in two clicks.** After [starting the demo](#how-to-run), select **Verify on Testnet → Verify 15 transactions**. Look for 14 successes and one recorded refusal. The browser replays local scenarios and reads real Testnet receipts. One script controlled the test accounts. No wallet required.
 
 ![Vela’s test put with one VSTK, 120 VUSD strike, 4 VUSD premium and 96 VUSD scenario](docs/preview.jpg)
 
@@ -31,7 +33,7 @@ Open the [trade](http://127.0.0.1:3000/) or [Testnet proof](http://127.0.0.1:300
 
 **Stellar Testnet** · `CDWN5DBJW5JF764U5H5DUZ33TS5CI6QD7Z6E2JZD2Q3GIMJCZBZCK6CL` · [Ticket 1, all receipts and balances](docs/CONSENT.md)
 
-**Why the distinction matters.** A transfer to an eligible vault alone cannot show whether the issuer approved a sale for a restricted writer. A direct swap would require that writer to be able to receive the token now. Vela makes the decision explicit, then separates it from delivery to the named writer. [Earlier experiments and related projects](docs/COMPARISON.md) show which parts already exist.
+**Why the distinction matters.** Imagine an issuer reviewing a receiving wallet. It might permit temporary custody for the named writer, or veto the sale altogether. The [Franklin OnChain fund prospectus, pp. 38–39](https://www.sec.gov/Archives/edgar/data/1786958/000165558926000970/c485bpos.htm#x23x2) describes a related risk. Its transfer agent checks eligible wallets but cannot ensure delivery of assets negotiated in return. No fund has approved Vela. A transfer to an eligible vault alone cannot show whether the issuer approved this sale. A direct swap would require that writer to be able to receive the token now. Vela makes the decision explicit, then separates it from delivery to the named writer. [Earlier experiments and related projects](docs/COMPARISON.md) show which parts already exist.
 
 The [underlying Stellar Asset Contract administrator](delivery/src/consent.rs) approves this ticket, buyer, writer and terms. Vela checks the current approval at purchase and again at exercise. Stellar independently enforces transfer authorization. The holder and vault must be eligible. The writer’s authorization to receive VSTK can return later. Both trustlines stayed open.
 
@@ -45,13 +47,20 @@ The weekend is a decision scenario. The local seven-day test advances to one sec
 
 ## Would both sides take the trade?
 
-If the only goal is to fund a Monday bill of 110, sell now for 120. A desk that wants to hold through a weekend event faces a different choice. At 96 an approved exercise leaves 6 to spare. At 144 a market sale leaves 140 after the premium. Selling 11/12 of the lot on Friday to cover the bill would leave just 122 at that higher price. A writer willing to acquire inventory at an effective 116 earns 4 if the right expires unused and bears a loss of 20 at 96.
+For a fixed bill of 110, selling 11/12 of a divisible token on Friday raises the money immediately. The customer we have in mind wants to keep the whole position through an event. The writer wants to buy inventory at a net cost of 116 and accepts the risk of a loss and delayed delivery.
 
-[Market study](http://127.0.0.1:3000/#history) applies 25 consecutive weekly XLM/USDC changes from Stellar to a hypothetical lot. All 25 modeled Sunday sales covered 110 without protection. The lowest was 112.75. **The three shortfalls occurred over full Friday-to-Friday weeks.** At a premium of 4, protection covered all three but hurt the holder in 13 weeks compared with waiting to sell. Compared with selling immediately, the put was ahead in only 4 of 25 weeks and behind by 34.32 VUSD overall. Change the premium to 5 and the writer’s total moves from −19.32 to +5.68 before costs. [Data and method](docs/WEEKLY.md) explain the exercise assumptions. XLM shocks illustrate risk. They cannot establish demand, fair option prices or equity volatility. [Market evidence and pilot criteria](docs/MARKET.md) separate public disclosures from open questions.
+| Later price | Sell 11/12 now and the rest later | Keep the lot with a put | Writer’s gain or loss |
+|---|---:|---:|---:|
+| 96 | 118 | 116 | −20 |
+| 144 | 122 | 140 | +4 |
+
+All proceeds are in VUSD before fees. The first strategy raises 110 today and adds 1/12 of the later price. The second uses the better of the market price and an authorized sale at 120, less the premium of 4. The [video at 0:19](docs/Vela-demo.mp4) walks through the choice.
+
+[Market study](http://127.0.0.1:3000/#history) applies 25 consecutive weekly XLM/USDC changes from Stellar to a hypothetical lot. All 25 modeled Sunday sales covered 110 without protection. The lowest was 112.75. **The three shortfalls occurred over full Friday-to-Friday weeks.** At a premium of 4, protection covered all three but hurt the holder in 13 weeks compared with waiting to sell. Compared with selling immediately, the put was ahead in only 4 of 25 weeks and behind by 34.32 VUSD overall. The put also trailed the partial sale in 21 of 25 weeks and by 29.85 overall. Raising the premium to 5 moves the writer’s total from −19.32 to +5.68 before costs. The resulting average gain of 0.23 per lot could disappear entirely at an assumed 10% annual cost of funds. [Data and method](docs/WEEKLY.md) explain the exercise assumptions. XLM shocks illustrate risk. They cannot establish demand, fair option prices or equity volatility. [Market evidence and pilot criteria](docs/MARKET.md) separate public disclosures from open questions.
 
 **Where that protection ends.** If the issuer blocks the sale through expiry, the premium is gone. An outside sale, if still legal, would miss 110 in 11 of those 25 weekly examples after paying 4. In the weakest Sunday example, withdrawal would turn 112.75 into 108.75 after the premium, below the 110 bill. A writer must value the inventory enough to fund the strike and bear a possible delivery delay.
 
-A [Stellar tracker](https://centrifuge.io/blog/jqqq-janushenderson-nasdaq) and two [fund disclosures](docs/MARKET.md#what-real-markets-tell-us) show that the underlying exposure exists on Stellar and that conventional funds buy and write puts. Their instruments differ. No issuer or writer has offered to trade through Vela.
+A [Stellar tracker](https://centrifuge.io/blog/jqqq-janushenderson-nasdaq) and two [fund disclosures](docs/MARKET.md#what-real-markets-tell-us) show that the underlying exposure exists on Stellar and that conventional funds buy and write puts. Their instruments differ. We have no issuer agreement, independent quotes or external users. A pilot would need permission for custody and a holder bid that covers the writer’s price after costs.
 
 ## Reproduce and inspect
 

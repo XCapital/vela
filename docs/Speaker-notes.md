@@ -2,7 +2,7 @@
 
 ## 1. Vela
 
-It’s Friday. A trading desk owns a token worth 120 VUSD and needs 110 by Monday. Could it line up a buyer today and still benefit if the price rises?
+A trading desk already owns a token worth 120 VUSD. It wants to hold through a weekend event, has cash in reserve and must plan for a Monday payment of 110. Could it line up a funded buyer and still benefit if the price rises?
 
 On Friday the desk pays 4 VUSD for a seven-day put. If the price drops to 96 on Sunday, the desk can exercise with issuer consent. VSTK and VUSD are fictional test assets.
 
@@ -12,9 +12,9 @@ On Friday the desk pays 4 VUSD for a seven-day put. If the price drops to 96 on 
 - [Vela’s proposed use case](MARKET.md)
 - [Testnet experiment](CONSENT.md)
 
-## 2. A weekend drop from 120 to 96 VUSD
+## 2. What if a token worth 120 drops to 96?
 
-Selling on Friday would cover the 110 VUSD bill but give up the weekend’s gains. At Sunday’s price of 96 the desk would be 14 short.
+This weekend price drop is hypothetical. Selling on Friday would cover the 110 VUSD bill but give up the weekend’s gains. At Sunday’s price of 96 the desk would be 14 short.
 
 The desk exercises the seven-day put on Sunday with the issuer’s consent. The 120 sale leaves 116 VUSD after Friday’s 4 premium and 6 after the bill. At 144, selling on the market instead would leave 140 after the premium. Both examples exclude fees.
 
@@ -28,7 +28,9 @@ Friday and Sunday illustrate the selling decision. The local Rust test advances 
 - [Demo quote and seven-day term](QUOTES.md)
 - [Options Industry Council on protective puts](https://www.optionseducation.org/strategies/all-strategies/protective-put-married-put)
 
-## 3. Who takes the other side?
+## 3. Why pay 4 VUSD to keep the whole token?
+
+If all the desk needs is 110, it can sell eleven twelfths of a divisible token on Friday and keep the last twelfth. That strategy leaves 110 + 96/12 = 118 if the token falls, or 110 + 144/12 = 122 if it rises. With the put, the respective totals are 116 and 140. The desk pays to keep exposure to the full lot.
 
 The desk buys the put. The writer sells it and must be willing to own the token. The writer sets aside the entire strike before the desk spends anything.
 
@@ -43,7 +45,9 @@ Roster Finance inspired the trade. Stellar already supports deferred collection.
 - [Options Industry Council on cash-secured puts](https://www.optionseducation.org/strategies/all-strategies/cash-secured-put)
 - [Stellar guidance on later collection](COMPARISON.md#what-changes-the-result-on-stellar-testnet)
 
-## 4. Can the issuer stop a sale after the desk pays?
+## 4. One put, two issuer decisions
+
+Imagine an issuer that has approved both parties, but temporarily prevents a wallet from receiving tokens during a review. The issuer might separately approve custody for that buyer, or prohibit the entire sale. This is a policy scenario to test with an issuer. No live issuer has authorized it.
 
 Follow ticket 1 on one Stellar Testnet contract. The issuer served as VSTK’s administrator. Vela checks the current administrator’s approval of the parties and terms at purchase and again at exercise. We shortened the seven-day example for Testnet. The writer funded the put 115 seconds before expiry.
 
@@ -81,7 +85,7 @@ Exercise closed at 15:41:35. A read five seconds later showed one token still du
 - [6,455,209. Writer authorization restored](https://horizon-testnet.stellar.org/transactions/7ee707b22f966dd58bc818f3be50a0a7a4546d0a72e2632936f58aa13040bf9a)
 - [6,455,210. Delivery](https://horizon-testnet.stellar.org/transactions/c82fdb7ca915740ab117793b30e553a8c6c3dd4c58eb6078bf4256ec420fc360)
 
-## 6. Could the desk cover 110 VUSD each Friday?
+## 6. When did the put help the desk?
 
 Open Market study for a separate experiment. Each Friday starts a new example with one lot worth 120 VUSD and a 110 VUSD bill due the following Friday. We used 25 consecutive Friday-to-Friday changes in XLM/USDC on Stellar.
 
@@ -97,16 +101,19 @@ For a shorter holding period, start on the same 25 Fridays from 3 July to 18 Dec
 
 If the desk paid 4 VUSD for a seven-day put each Friday and sold on Sunday at the better of the market price and the strike, total proceeds after premiums would be 2,933.45 VUSD. That is 66.55 less than selling immediately, before fees. This comparison assigns no resale value to an unused put.
 
-The XLM scenarios cannot establish demand or a fair premium.
+A partial sale beat the protected strategy in 21 weeks. In the strongest rising week, 14–21 August, the market benchmark was 144.54, the protected strategy left 140.54 and selling 11/12 first left 122.04. The sample break-even premium for the writer was 4.7730 before costs. At 5 the writer gained 5.68 in total across 25 lots. Financing 120 for seven days at an illustrative 10% annual rate would cost 0.2301 per lot and erase that gain. The XLM scenarios cannot establish demand or a fair premium.
 
 ### Sources
 
+- [Holder alternatives and funding assumptions](MARKET.md)
 - [Method, dates and sensitivity table](WEEKLY.md)
 - [182 daily averages](../evidence/weekly.json)
 - [Calculation](../web/weekly.js)
 - [Stellar Horizon XLM/USDC trade aggregates](https://horizon.stellar.org/trade_aggregations?base_asset_type=native&counter_asset_type=credit_alphanum4&counter_asset_code=USDC&counter_asset_issuer=GA5ZSEJYB37JRC5AVCIA5MOP4RHTM335X2KGX3IHOJAPP5RE34K4KZVN&resolution=86400000&start_time=1782518400000&end_time=1798243200000&limit=200&order=asc)
 
-## 7. Would both sides agree on a premium?
+## 7. Would an issuer allow the vault to hold the token?
+
+The Franklin OnChain U.S. Government Money Fund prospectus describes permissioned peer-to-peer transfers. Its transfer agent cannot ensure the reliability of a separate transfer negotiated in exchange for shares. This is an example of a settlement risk. It does not authorize Vela to trade or hold those shares. A desk might prefer an immediate sale, especially if it cannot wait for approval.
 
 Global X’s QTR fund reported a cost of $146,808 for Nasdaq-100 puts on 31 July 2026. On 31 August 2026, the WisdomTree Equity Premium Income Fund (WTPI) reported two sets of FLEX puts it had written on the SPDR S&P 500 ETF Trust (SPY). The fund listed 3,491 contracts with a September expiry and 3,522 with an October expiry.
 
@@ -122,6 +129,7 @@ Testnet history can expire. The archive lets reviewers repeat the consistency ch
 
 - [Global X QTR, Schedule of Investments, 31 July 2026, page 5](https://assets.ctfassets.net/9gigg57dwmx9/funds-documents-qtr-prospectus-regulatory-q3-complete-c5d4d704b5/ec772c814ba54b1fd8c1341006fcc1f6/Q3-Complete-Holdings_QTR.pdf#page=5)
 - [WisdomTree Equity Premium Income Fund (WTPI), Schedule of Investments, 31 August 2026, page 226](https://www.sec.gov/Archives/edgar/data/1350487/000121465926013880/wtt83126ncsr.htm#T134)
+- [Franklin OnChain U.S. Government Money Fund prospectus, Peer-to-Peer Transfer of Shares, pages 38–39](https://www.sec.gov/Archives/edgar/data/1786958/000165558926000970/c485bpos.htm#x23x2)
 - [Pilot conditions](MARKET.md)
 - [Verification commands and limitations](CONSENT.md#check-the-records)
 - [Testnet deployment CDWN5DBJW5JF764U5H5DUZ33TS5CI6QD7Z6E2JZD2Q3GIMJCZBZCK6CL](https://horizon-testnet.stellar.org/transactions/691c323c667a37a86aada5f369b060e6793e00de7802e989835c592647dcb724)
