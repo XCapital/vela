@@ -1,16 +1,18 @@
 # Vela | Protected Exit
 
+**[Try Vela](https://vela-stellar.skyguyeth.chatgpt.site/)** · [Watch the demo (1:58)](https://vela-stellar.skyguyeth.chatgpt.site/watch) · [Verify on Testnet](https://vela-stellar.skyguyeth.chatgpt.site/#proof/consent) · [Pitch deck (PDF)](https://vela-stellar.skyguyeth.chatgpt.site/Vela-pitch.pdf)
+
 **Your token falls from 120 to 96. Your buyer still can’t receive it. Can you sell at 120?** With the issuer’s approval, Vela pays you from a funded vault on Stellar and holds the token for that buyer. The issuer can also veto the sale.
 
 A trading desk wants to keep the whole position through a price swing. An option writer locks 120 VUSD. The desk pays 4 for the right to sell 1 VSTK at 120 within seven days. In the approved scenario, the desk keeps **116 after the premium, 20 more than selling at 96** before fees. The drop to 96 is hypothetical. VSTK and VUSD are fictional Testnet assets.
 
 **One put, two issuer decisions.** Stellar Testnet recorded a [failed exercise](https://horizon-testnet.stellar.org/transactions/f566d14f4899784ec85ece2667e833dd77e9ff6088dc1bc39ca17669fdb1b1a0) with all 120 still locked. Ten seconds later, the same contract [paid the holder](https://horizon-testnet.stellar.org/transactions/f257f0ae77b3b3da874f666ce669276dbbb0e279f005a7c7126b20c1741ed60d) with renewed consent while the writer still could not receive the token. Only that writer [received it after expiry](https://horizon-testnet.stellar.org/transactions/c82fdb7ca915740ab117793b30e553a8c6c3dd4c58eb6078bf4256ec420fc360).
 
-[Watch the 1:58 demo](docs/Vela-demo.mp4) · [English captions](docs/Vela-demo.en.vtt) · [Seven slides](docs/Vela-pitch.pdf) · [Speaker notes](docs/Speaker-notes.md) · [Read the evidence](docs/CONSENT.md) · [Inspect the contract](delivery/src/consent.rs) · [Study both sides](docs/MARKET.md)
+[Run locally](#how-to-run) · [Read the evidence](docs/CONSENT.md) · [Inspect the contract](delivery/src/consent.rs) · [Study both sides](docs/MARKET.md)
 
-**Check the result in two clicks.** After [starting the demo](#how-to-run), select **Verify on Testnet → Verify 15 transactions**. Look for 14 successes and one recorded refusal. The browser replays local scenarios and reads real Testnet receipts. One script controlled the test accounts. No wallet required.
+**Check the result in two clicks.** Open [Testnet proof](https://vela-stellar.skyguyeth.chatgpt.site/#proof/consent) and select **Verify 15 transactions**. Look for 14 successes and one recorded refusal. The browser replays local scenarios and reads real Testnet receipts. One script controlled the test accounts. No wallet required.
 
-![Vela’s test put with one VSTK, 120 VUSD strike, 4 VUSD premium and 96 VUSD scenario](docs/preview.jpg)
+[![Vela’s test put with one VSTK, 120 VUSD strike, 4 VUSD premium and 96 VUSD scenario](docs/preview.jpg)](https://vela-stellar.skyguyeth.chatgpt.site/)
 
 ## How to run
 
@@ -29,7 +31,7 @@ Open the [trade](http://127.0.0.1:3000/) or [Testnet proof](http://127.0.0.1:300
 3. Choose **Reapprove trade → Exercise put → Confirm exercise**. The fixed strike works with the demo feed paused. The holder delivers 1 VSTK to the approved vault for 120 VUSD. Select **Restore & deliver after expiry**. Only the original writer receives the reserved token.
 4. Open **Testnet proof → Trade consent → Verify 15 transactions**. Under **Can the writer collect twice?** select **Simulate on Testnet**. Expect `NoPendingDelivery (#10)` from the current state. The browser compares receipts. The command-line verifier below also checks deployed code, balances, authorization and reserves.
 
-**Try the writer’s side.** Choose **Write → Review collateral**. The writer locks the entire strike before collecting a premium. Cancel the open offer to get 120 back or choose **Continue as buyer**. The same ticket keeps its settlement method. Open **Execution log** after withdrawal, reapproval and delivery to see each decision and the balances after each step. The [video](docs/Vela-demo.mp4) takes this route at 0:30.
+**Try the writer’s side.** Choose **Write → Review collateral**. The writer locks the entire strike before collecting a premium. Cancel the open offer to get 120 back or choose **Continue as buyer**. The same ticket keeps its settlement method. Open **Execution log** after withdrawal, reapproval and delivery to see each decision and the balances after each step. The [video](https://vela-stellar.skyguyeth.chatgpt.site/watch) takes this route at 0:30.
 
 ## One contract, two permissions
 
@@ -56,7 +58,7 @@ For a fixed bill of 110, selling 11/12 of a divisible token on Friday raises the
 | 96 | 118 | 116 | −20 |
 | 144 | 122 | 140 | +4 |
 
-All proceeds are in VUSD before fees. The first strategy raises 110 today and adds 1/12 of the later price. The second uses the better of the market price and an authorized sale at 120, less the premium of 4. The [video at 0:19](docs/Vela-demo.mp4) walks through the choice.
+All proceeds are in VUSD before fees. The first strategy raises 110 today and adds 1/12 of the later price. The second uses the better of the market price and an authorized sale at 120, less the premium of 4. The [video at 0:19](https://vela-stellar.skyguyeth.chatgpt.site/watch) walks through the choice.
 
 [Market study](http://127.0.0.1:3000/#history) applies 25 consecutive weekly XLM/USDC changes from Stellar to a hypothetical lot. All 25 modeled Sunday sales covered 110 without protection. The lowest was 112.75. **The three shortfalls occurred over full Friday-to-Friday weeks.** At a premium of 4, protection covered all three but hurt the holder in 13 weeks compared with waiting to sell. Compared with selling immediately, the put was ahead in only 4 of 25 weeks and behind by 34.32 VUSD overall. The put trailed a partial sale in 21 of 25 weeks and by 29.85 overall. It beat a partial sale only in four rising weeks. Raising the premium to 5 moves the writer’s total from −19.32 to +5.68 before costs. The resulting average gain of 0.23 per lot could disappear entirely at an assumed 10% annual cost of funds. [Data and method](docs/WEEKLY.md) explain the exercise assumptions. XLM shocks illustrate risk. They cannot establish demand, fair option prices or equity volatility. [Market evidence and pilot criteria](docs/MARKET.md) separate public disclosures from open questions.
 
@@ -65,6 +67,8 @@ All proceeds are in VUSD before fees. The first strategy raises 110 today and ad
 A [Stellar tracker](https://centrifuge.io/blog/jqqq-janushenderson-nasdaq) and two [fund disclosures](docs/MARKET.md#what-real-markets-tell-us) show that the underlying exposure exists on Stellar and that conventional funds buy and write puts. Their instruments differ. We have no issuer agreement, independent quotes or external users. A pilot would need permission for custody and a holder bid that covers the writer’s price after costs.
 
 ## Reproduce and inspect
+
+[Download video (MP4)](https://github.com/XCapital/vela/raw/refs/heads/main/docs/Vela-demo.mp4) · [English captions](docs/Vela-demo.en.vtt) · [Slides (PDF)](docs/Vela-pitch.pdf) · [Speaker notes](docs/Speaker-notes.md)
 
 - **Offline replay.** `npm run export` builds a self-contained `dist/Vela.html`. The trial uses archived outcomes from local WASM execution. External links and live receipt checks require a connection.
 - **Fresh local execution.** Install [rustup](https://rustup.rs/), a native build toolchain and [Stellar CLI 30.0.1](https://github.com/stellar/stellar-cli/releases/tag/v30.0.1). Rust 1.99.0 and `wasm32v1-none` are pinned. Stop replay, then use `npm start`. Each action runs a deterministic path with release WASM, simulated signers and a virtual clock. Positions have separate balances. Reloading clears the session.
