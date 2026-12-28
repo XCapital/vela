@@ -1720,7 +1720,13 @@ html {
   flex-wrap: wrap;
   gap: 4px;
 }
+.consent .gates {
+  margin-bottom: 0;
+  padding-bottom: 0;
+  border-bottom: 0;
+}
 .consent .compare .verify {
+  margin-top: 16px;
   gap: 12px;
 }
 .consent .compare .verify > div {
@@ -2063,4 +2069,86 @@ html {
 
 .log .lucide-circle-x {
   color: #983b17;
+}
+
+/* The header quotes the whole lot, in the same order as the exercise receipt. */
+.exit-terms {
+  display: flex;
+  align-items: center;
+  gap: clamp(14px, 2vw, 29px);
+  margin: 18px 0 15px;
+  font-variant-numeric: tabular-nums;
+}
+.exit-terms span {
+  display: grid;
+  gap: 2px;
+  color: #b6bfd9;
+  font-size: 13px;
+}
+.exit-terms b {
+  font: 680 28px/1.16 Inter, sans-serif;
+  letter-spacing: -0.035em;
+  color: #fff;
+}
+.exit-terms em {
+  color: #94a1c0;
+  font: 400 22px/1 Inter, sans-serif;
+  align-self: flex-start;
+  padding-top: 5px;
+}
+.exit-terms span:last-child b {
+  color: #7de8c4;
+}
+.holder .inline {
+  margin-top: 18px;
+}
+.holder .ghost {
+  background: #ff855d;
+  border-color: #ff855d;
+  color: #150f22;
+  font-weight: 690;
+}
+.holder .ghost svg {
+  color: inherit;
+  fill: currentColor;
+}
+.holder .ghost:hover {
+  background: #ff9a79;
+}
+.intro .bare .lucide-shield-check {
+  color: #80e5c4;
+}
+@media (min-width: 851px) and (max-height: 840px) {
+  .exit-terms {
+    margin: 12px 0;
+  }
+  .exit-terms b {
+    font-size: 25px;
+  }
+  .holder .inline {
+    margin-top: 14px;
+  }
+}
+@media (max-width: 580px) {
+  .exit-terms {
+    gap: clamp(8px, 3.8vw, 22px);
+    margin-block: 15px 11px;
+  }
+  .exit-terms b {
+    font-size: 21px;
+  }
+  .exit-terms span {
+    font-size: 11px;
+  }
+  .exit-terms em {
+    font-size: 17px;
+  }
+  .intro .bare .lucide-shield-check {
+    display: none;
+  }
+  .banner:has(.holder) .sculpt {
+    background-size: auto 39%;
+    background-position: 66% 19%;
+    mask-image: linear-gradient(to bottom, #000 31%, transparent 48%);
+  }
 }

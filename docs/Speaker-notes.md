@@ -2,9 +2,9 @@
 
 ## 1. Vela
 
-A trading desk already owns a token worth 120 VUSD. It wants to hold through a weekend event, has cash in reserve and must plan for a Monday payment of 110. Could it line up a funded buyer and still benefit if the price rises?
+The token falls to 96. With issuer approval, a trading desk can sell for 120 and keep 116 after the premium while the buyer waits for the token. The issuer can also stop this sale.
 
-On Friday the desk pays 4 VUSD for a seven-day put. If the price drops to 96 on Sunday, the desk can exercise with issuer consent. VSTK and VUSD are fictional test assets.
+On Stellar Testnet, we tested both decisions on the same put. The price drop is hypothetical. VSTK and VUSD are fictional test assets. The desk has backup cash for a Monday payment of 110 and wants to keep the entire position through a weekend event.
 
 ### Sources
 
@@ -12,7 +12,7 @@ On Friday the desk pays 4 VUSD for a seven-day put. If the price drops to 96 on 
 - [Vela’s proposed use case](MARKET.md)
 - [Testnet experiment](CONSENT.md)
 
-## 2. What if a token worth 120 drops to 96?
+## 2. Why lock in a sale price before the weekend?
 
 This weekend price drop is hypothetical. Selling on Friday would cover the 110 VUSD bill but give up the weekend’s gains. At Sunday’s price of 96 the desk would be 14 short.
 
@@ -45,7 +45,7 @@ Roster Finance inspired the trade. Stellar already supports deferred collection.
 - [Options Industry Council on cash-secured puts](https://www.optionseducation.org/strategies/all-strategies/cash-secured-put)
 - [Stellar guidance on later collection](COMPARISON.md#what-changes-the-result-on-stellar-testnet)
 
-## 4. One put, two issuer decisions
+## 4. Can the desk sell if the writer can’t take delivery?
 
 Imagine an issuer that has approved both parties, but temporarily prevents a wallet from receiving tokens during a review. The issuer might separately approve custody for that buyer, or prohibit the entire sale. This is a policy scenario to test with an issuer. No live issuer has authorized it.
 
@@ -101,7 +101,7 @@ For a shorter holding period, start on the same 25 Fridays from 3 July to 18 Dec
 
 If the desk paid 4 VUSD for a seven-day put each Friday and sold on Sunday at the better of the market price and the strike, total proceeds after premiums would be 2,933.45 VUSD. That is 66.55 less than selling immediately, before fees. This comparison assigns no resale value to an unused put.
 
-A partial sale beat the protected strategy in 21 weeks. In the strongest rising week, 14–21 August, the market benchmark was 144.54, the protected strategy left 140.54 and selling 11/12 first left 122.04. The sample break-even premium for the writer was 4.7730 before costs. At 5 the writer gained 5.68 in total across 25 lots. Financing 120 for seven days at an illustrative 10% annual rate would cost 0.2301 per lot and erase that gain. The XLM scenarios cannot establish demand or a fair premium.
+A partial sale beat the protected strategy in 21 weeks. In all four weeks when the put beat a partial sale, the price rose. In the strongest rising week, 14–21 August, the market benchmark was 144.54, the protected strategy left 140.54 and selling 11/12 first left 122.04. The sample break-even premium for the writer was 4.7730 before costs. At 5 the writer gained 5.68 in total across 25 lots. Financing 120 for seven days at an illustrative 10% annual rate would cost 0.2301 per lot and erase that gain. The XLM scenarios cannot establish demand or a fair premium.
 
 ### Sources
 

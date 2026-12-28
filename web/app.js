@@ -99,14 +99,17 @@ function market() {
   const summary = writer
     ? `Lock ${backing(q)}. Collect ${q.premium} VUSD when a buyer accepts.`
     : put
-      ? `Sell ${q.qty} VSTK for ${q.totalStrike} VUSD within ${timeText(q.days)}. Pay ${q.premium} now, net ${q.totalStrike - q.premium} if you exercise.`
+      ? `Keep the upside. Buy the right to sell ${q.qty} VSTK within ${timeText(q.days)}.`
       : `Pay ${q.premium} VUSD for the right to buy ${q.qty} VSTK for ${q.totalStrike} VUSD within ${timeText(q.days)}.`;
   return `<section class="night"><div class="wrap banner"><div class="sculpt"></div>
- <div class="intro"><div class="eyebrow"><span class="code">VSTK <span>/</span> VUSD</span> <span class="sep"></span> Test assets only</div>
+ <div class="intro${put && !writer ? " holder" : ""}"><div class="eyebrow"><span class="code">VSTK <span>/</span> VUSD</span> <span class="sep"></span> Test assets only</div>
  <h1>${writer ? (put ? "Write a cash-secured put" : "Write a covered call") : put ? "Lock in your exit price" : "Fix your purchase price"}<span>.</span></h1>
  <p>${summary}</p>
- ${put ? `<p class="why">${writer ? "With reserved delivery, the vault holds VSTK for you until the issuer permits collection." : "The issuer can stop the sale. With approval, the vault can pay you even if the writer can’t receive VSTK yet."}</p>` : ""}
- <div class="inline">${bt("story", icon("play") + " Weekend scenario", "ghost")}<a class="bare" href="#proof/consent" data-proof="6">Verify on Testnet ${icon("arrow-up-right")}</a></div>
+ ${put && !writer ? `<div class="exit-terms" aria-label="Proceeds if the issuer approves and you exercise">
+ <span><b>${num(q.totalStrike)}</b> Sale price</span><em>−</em><span><b>${num(q.premium)}</b> Premium</span><em>=</em><span><b>${num(q.totalStrike - q.premium)} VUSD</b> Net if exercised</span>
+ </div>` : ""}
+ ${put ? `<p class="why">${writer ? "With reserved delivery, the vault holds VSTK for you until the issuer permits collection." : "The issuer can veto the sale. With approval, you get paid even if the writer must wait for the token."}</p>` : ""}
+ <div class="inline">${bt("story", icon("play") + " Weekend scenario", "ghost")}<a class="bare" href="#proof/consent" data-proof="6">${icon("shield-check")} Verify on Testnet ${icon("arrow-up-right")}</a></div>
  </div></div></section>
  <div class="wrap desk">
  <div class="col">
@@ -598,10 +601,10 @@ async function verify(button) {
 function story() {
   modal(
     "A weekend stress test",
-    `<p>Your desk needs 110 VUSD by Monday. On Friday, one token trades at 120. You buy a seven-day put. On Sunday the price falls to 96.</p>
+    `<p>Your desk has backup cash and wants to keep the whole token. You buy a seven-day put at a strike of 120. On Sunday the price falls to 96.</p>
  <div class="lines">${tag("Sell on Sunday", unit(96))}${tag("Exercise with issuer approval", unit(120))}${tag("Premium paid", unit(4))}${tag("After premium", unit(116))}</div>
- <div class="note"><b>20 more</b> than selling on Sunday, but 4 less than selling on Friday. If the price rises to 144, you can sell at market and net 140. Fees excluded.</div>
- <p>The writer locks 120 and collects 4. At 96, they lose 20. If the issuer blocks the sale through expiry, you lose the premium.</p>
+ <div class="note"><b>20 more</b> than selling at 96. Selling 11/12 on Friday covers Monday’s 110 bill and leaves 118 in total. At 144, that partial sale leaves 122 against 140 with the put. Fees excluded.</div>
+ <p>The writer agrees to buy your token. They lock 120 and collect 4. At 96 they lose 20. If the issuer blocks the sale through expiry, you lose the premium.</p>
  ${bt("preset", "Try the weekend put " + icon("arrow-right"), "primary")}<p class="fine center">Test assets only. The drop to 96 is hypothetical.</p>`,
   );
 }

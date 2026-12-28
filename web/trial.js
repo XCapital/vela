@@ -59,19 +59,19 @@ function consentProof() {
     head(
       "Stellar Testnet / 26 Dec 2026",
       "One put. Two separate permissions",
-      "The issuer can approve this sale while the writer still cannot receive the token. The holder and vault must both be eligible.",
+      "The writer stayed restricted both times. The issuer changed consent for this sale.",
     ) +
     `<div class="wrap page consent">
   <div class="optionbar">${proofTabs.map(([l, n]) => bt("proof-" + n, l, n === 6 ? "active" : "")).join("")}</div>
-  <section class="panel compare"><div class="row"><h2>Same contract, same ticket, two decisions</h2><span class="mode">${icon("history")} Test assets · 1 VSTK</span></div>
+  <section class="panel compare"><div class="row"><h2>One ticket on Stellar Testnet</h2><span class="mode">${icon("history")} Test assets · 1 VSTK</span></div>
+  <div class="row verify"><div id="issuer-status" role="status">14 successes and 1 signed refusal. Check the records against Stellar RPC.</div>
+  ${bt("check-consent", "Verify 15 transactions " + icon("shield-check"), "primary")}</div>
   <div class="gates">
-  <div><span class="label">Trade consent withdrawn</span><strong>Sale blocked</strong><p>A signed exercise failed. The holder kept the token. All 120 VUSD stayed in the vault.</p><small>Revoke ${receipt("withdraw")} · Refusal ${receipt("failed")}</small></div>
-  <div><span class="label">Trade approved again</span><strong>${net} VUSD net</strong><p>${elapsed} seconds later, the vault paid 120. The writer still could not receive VSTK. The premium was 4.</p><small>Approve ${receipt("reapprove")} · Sale ${receipt("safeExercise")}</small></div>
-  <div><span class="label">Receipt permission restored</span><strong>1 VSTK delivered</strong><p>${lag} seconds after expiry, the holder triggered delivery to the original writer. Both reserves reached zero.</p><small>Restore ${receipt("restoreWriter")} · Delivery ${receipt("claim")}</small></div></div>
-  <div class="row verify"><div id="issuer-status" role="status">14 successful transactions and 1 recorded failure. Three separate simulations were never submitted.</div>
-  ${bt("check-consent", "Verify 15 transactions " + icon("shield-check"), "primary")}</div></section>
+  <div><span class="label">Trade consent withdrawn</span><strong>Sale blocked</strong><p>The signed sale failed. The holder kept 1 VSTK. All 120 VUSD stayed in the vault.</p><small>Revoke ${receipt("withdraw")} · Refusal ${receipt("failed")}</small></div>
+  <div><span class="label">Trade approved again</span><strong>${net} VUSD net</strong><p>${elapsed} seconds later, the vault paid 120 for 1 VSTK. The writer still had to wait. The premium was 4.</p><small>Approve ${receipt("reapprove")} · Sale ${receipt("safeExercise")}</small></div>
+  <div><span class="label">Receipt permission restored</span><strong>1 VSTK delivered</strong><p>${lag} seconds after expiry, the holder triggered delivery to the original writer. Both reserves reached zero.</p><small>Restore ${receipt("restoreWriter")} · Delivery ${receipt("claim")}</small></div></div></section>
   <div class="position-layout proof"><section class="panel detail reserve"><div class="row"><h2>What changed on Stellar?</h2><span class="mode">UTC</span></div>
-  <p class="caption">Ticket 1 · 115 seconds from funding to expiry. Open a ledger number for its signed receipt.</p>
+  <p class="caption">Ticket 1 · 115 seconds from funding to expiry. Select a ledger for its receipt. Three unsigned simulations are separate.</p>
   ${steps.map(([k, a, b]) => (k ? `<div class="trail ${k === "failed" ? "denied" : ""}"><div>${icon(k === "failed" ? "x" : "circle-check")}<b>${a}</b></div><div>${when(k)} · ${b}</div><div>${receipt(k)}</div></div>` : `<div class="milestone">${utc(p.expiry)} · ${a}. ${b}.</div>`)).join("")}
   <details><summary>All signed receipts, including setup</summary>${p.transactions.map((t) => tag(t.label, link("https://horizon-testnet.stellar.org/transactions/" + t.hash, num(t.ledger)))).join("")}</details>
   </section><aside class="panel aside"><h3>Can the writer collect twice?</h3>
